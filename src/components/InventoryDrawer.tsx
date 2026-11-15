@@ -1,0 +1,177 @@
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useCatalog } from '../store/CatalogContext';
+import {
+  DEFAULT_CARD, downloadJson, exportPayload, parseImport, slugify, useLoadouts, type Loadout,
+} from '../store/loadouts';
+import {
+  IconCheck, IconClose, IconCopy, IconDownload, IconEdit, IconPlus, IconTrash, IconUpload,
+} from './Icons';
+import { useToast } from './Toast';
+
+const fmt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+export function InventoryDrawer({ onClose }: { onClose: () => void }) {
+  const { state, dispatch } = useLoadouts();
+  const toast = useToast();
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const onImport = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const list = parseImport(await file.text());
+      dispatch({ type: 'import', loadouts: list });
+      toast(`${list.length} inventário(s) importado(s)`);
+    } catch (e) {
+      toast(e instanceof SyntaxError ? 'Arquivo JSON inválido' : (e as Error).message, true);
+    } finally {
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
+  return createPortal(
+    <div className="drawer-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <aside className="drawer" role="dialog" aria-label="Inventários">
+        <div className="drawer-head">
+          <div>
+            <div className="eyebrow">Salvos neste navegador</div>
+            <div className="display drawer-title">Inventários</div>
+          </div>
+          <button className="icon-btn" onClick={onClose} aria-label="Fechar"><IconClose /></button>
+        </div>
+
+        <div className="drawer-list">
+          {state.loadouts.map((l) => (
+            <LoadoutRow key={l.id} loadout={l} active={l.id === state.activeId} onPicked={onClose} />
+          ))}
+        </div>
+
+        <div className="drawer-foot">
+          <button className="btn sm" onClick={() => dispatch({ type: 'create' })}>
+            <IconPlus /> Novo
+          </button>
+          <button className="btn ghost sm" onClick={() => fileRef.current?.click()}>
+            <IconUpload /> Importar
+          </button>
+          <button
+            className="btn ghost sm"
+            onClick={() => {
+              downloadJson('inventarios-valorant.json', exportPayload(state.loadouts));
+              toast('Todos os inventários exportados');
+            }}
+          >
+            <IconDownload /> Exportar todos
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(e) => onImport(e.target.files?.[0])}
+          />
+        </div>
+      </aside>
+    </div>,
+    document.body,
+  );
+}
+
+function LoadoutRow({ loadout, active, onPicked }: { loadout: Loadout; active: boolean; onPicked: () => void }) {
+  const { dispatch } = useLoadouts();
+  const { cardById } = useCatalog();
+  const toast = useToast();
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(loadout.name);
+  const [confirmDel, setConfirmDel] = useState(false);
+  const card = cardById.get(loadout.profile.cardId ?? DEFAULT_CARD);
+  const custom = Object.keys(loadout.weapons).length;
+
+  useEffect(() => {
+    if (!confirmDel) return;
+    const t = setTimeout(() => setConfirmDel(false), 3000);
+    return () => clearTimeout(t);
+  }, [confirmDel]);
+
+  const commit = () => {
+    dispatch({ type: 'rename', id: loadout.id, name: name.trim() });
+    setEditing(false);
+  };
+
+  return (
+    <div className={`inv-row ${active ? 'active' : ''}`}>
+      <button
+        className="inv-row-main"
+        onClick={() => {
+          dispatch({ type: 'select', id: loadout.id });
+          onPicked();
+        }}
+        disabled={editing}
+      >
+        {card && <img src={card.wideArt} alt="" className="inv-row-art" loading="lazy" />}
+        <span className="inv-row-text">
+          {editing ? (
+            <input
+              className="input"
+              value={name}
+              autoFocus
+              maxLength={60}
+              onClick={(e) => e.stopPropagation()}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') commit();
+                if (e.key === 'Escape') {
+                  e.stopPropagation();
+                  setEditing(false);
+                  setName(loadout.name);
+                }
+              }}
+            />
+          ) : (
+            <span className="inv-row-name">{loadout.name}</span>
+          )}
+          <span className="inv-row-meta">
+            {loadout.profile.name}#{loadout.profile.tag} · {custom} arma{custom === 1 ? '' : 's'} personalizada{custom === 1 ? '' : 's'} · {fmt.format(loadout.updatedAt)}
+          </span>
+        </span>
+        {active && <span className="inv-row-badge">Ativo</span>}
+      </button>
+      <div className="inv-row-actions">
+        {editing ? (
+          <button className="icon-btn" onClick={commit} title="Salvar nome"><IconCheck /></button>
+        ) : (
+          <button className="icon-btn" onClick={() => setEditing(true)} title="Renomear"><IconEdit /></button>
+        )}
+        <button className="icon-btn" onClick={() => dispatch({ type: 'duplicate', id: loadout.id })} title="Duplicar">
+          <IconCopy />
+        </button>
+        <button
+          className="icon-btn"
+          title="Exportar JSON"
+          onClick={() => {
+            downloadJson(`${slugify(loadout.name)}.json`, exportPayload([loadout]));
+            toast('Inventário exportado');
+          }}
+        >
+          <IconDownload />
+        </button>
+        <button
+          className={`icon-btn ${confirmDel ? 'danger-on' : ''}`}
+          title={confirmDel ? 'Clique de novo para excluir' : 'Excluir'}
+          onClick={() => {
+            if (!confirmDel) return setConfirmDel(true);
+            dispatch({ type: 'remove', id: loadout.id });
+            toast('Inventário excluído');
+          }}
+        >
+          {confirmDel ? <IconCheck /> : <IconTrash />}
+        </button>
+      </div>
+    </div>
+  );
+}
