@@ -58,41 +58,64 @@ export function newLoadout(name = i18n.t('inventory.defaultName')): Loadout {
 
 /* ---------- validation (imports + corrupted storage) ---------- */
 
-const str = (v: unknown, fb: string) => (typeof v === 'string' ? v : fb);
-const strOrNull = (v: unknown) => (typeof v === 'string' && v ? v : null);
+/*
+ * Imported files come from other people (shared on Discord, forums…), so treat them as hostile:
+ * every id must look like a valorant-api UUID (which also rules out keys like "__proto__"),
+ * text is length-capped and stripped of control / bidi-override characters that could spoof
+ * what the UI shows, and file size and inventory count are bounded so a crafted file can't
+ * freeze the tab or blow the localStorage quota.
+ */
+export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+export const MAX_LOADOUTS = 100;
+const MAX_WEAPON_SLOTS = 64;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// C0/C1 controls, zero-width chars, bidi embeddings/overrides/isolates
+const UNSAFE_CHARS = /[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩﻿]/g;
+
+const text = (v: unknown, fb: string, max: number) =>
+  (typeof v === 'string' ? v.replace(UNSAFE_CHARS, '').trim().slice(0, max) : '') || fb;
+const uuidOr = (v: unknown, fb: string) => (typeof v === 'string' && UUID.test(v) ? v.toLowerCase() : fb);
+const uuidOrNull = (v: unknown) => (typeof v === 'string' && UUID.test(v) ? v.toLowerCase() : null);
+const time = (v: unknown, fb: number) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 && n < 8.64e15 ? n : fb;
+};
 
 export function sanitizeLoadout(raw: unknown): Loadout | null {
-  if (!raw || typeof raw !== 'object') return null;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const r = raw as Record<string, unknown>;
   const base = newLoadout();
-  const p = (r.profile ?? {}) as Record<string, unknown>;
+  const p = (r.profile && typeof r.profile === 'object' ? r.profile : {}) as Record<string, unknown>;
   const lvl = Number(p.level);
   const weapons: Record<string, WeaponSlot> = {};
-  if (r.weapons && typeof r.weapons === 'object') {
-    for (const [wid, slot] of Object.entries(r.weapons as Record<string, unknown>)) {
-      const s = slot as Record<string, unknown> | null;
-      if (!s || typeof s.skinId !== 'string') continue;
-      weapons[wid] = {
-        skinId: s.skinId,
-        chromaId: str(s.chromaId, ''),
-        levelId: str(s.levelId, ''),
-        buddyId: strOrNull(s.buddyId),
+  if (r.weapons && typeof r.weapons === 'object' && !Array.isArray(r.weapons)) {
+    for (const [wid, slot] of Object.entries(r.weapons as Record<string, unknown>).slice(0, MAX_WEAPON_SLOTS)) {
+      if (!UUID.test(wid) || !slot || typeof slot !== 'object') continue;
+      const s = slot as Record<string, unknown>;
+      const skinId = uuidOrNull(s.skinId);
+      if (!skinId) continue;
+      weapons[wid.toLowerCase()] = {
+        skinId,
+        chromaId: uuidOr(s.chromaId, ''),
+        levelId: uuidOr(s.levelId, ''),
+        buddyId: uuidOrNull(s.buddyId),
       };
     }
   }
-  const sprays = Array.isArray(r.sprays) ? r.sprays.map(strOrNull) : [];
+  const sprays = Array.isArray(r.sprays) ? r.sprays.slice(0, SPRAY_SLOTS).map(uuidOrNull) : [];
   return {
     ...base,
-    id: str(r.id, base.id),
-    name: str(r.name, base.name).slice(0, 60) || base.name,
-    createdAt: Number(r.createdAt) || base.createdAt,
-    updatedAt: Number(r.updatedAt) || base.updatedAt,
+    id: typeof r.id === 'string' && /^[\w-]{1,64}$/.test(r.id) ? r.id : base.id,
+    name: text(r.name, base.name, 60),
+    createdAt: time(r.createdAt, base.createdAt),
+    updatedAt: time(r.updatedAt, base.updatedAt),
     profile: {
-      name: str(p.name, base.profile.name).slice(0, 16),
-      tag: str(p.tag, base.profile.tag).slice(0, 5),
+      name: text(p.name, base.profile.name, 16),
+      tag: text(p.tag, base.profile.tag, 5).replace(/^#/, '') || base.profile.tag,
       level: Number.isFinite(lvl) ? Math.min(9999, Math.max(1, Math.round(lvl))) : 1,
-      cardId: strOrNull(p.cardId) ?? DEFAULT_CARD,
-      titleId: strOrNull(p.titleId),
+      cardId: uuidOr(p.cardId, DEFAULT_CARD),
+      titleId: uuidOrNull(p.titleId),
     },
     weapons,
     sprays: Array.from({ length: SPRAY_SLOTS }, (_, i) => sprays[i] ?? null),
@@ -101,13 +124,14 @@ export function sanitizeLoadout(raw: unknown): Loadout | null {
 
 /** Accepts the app export envelope, an array, or a single loadout. */
 export function parseImport(text: string): Loadout[] {
+  if (text.length > MAX_IMPORT_BYTES) throw new Error(i18n.t('errors.fileTooLarge'));
   const json = JSON.parse(text);
   const list: unknown[] = Array.isArray(json)
     ? json
     : Array.isArray(json?.loadouts)
       ? json.loadouts
       : [json];
-  const out = list.map(sanitizeLoadout).filter((l): l is Loadout => !!l);
+  const out = list.slice(0, MAX_LOADOUTS).map(sanitizeLoadout).filter((l): l is Loadout => !!l);
   if (!out.length) throw new Error(i18n.t('errors.noValidLoadout'));
   return out;
 }

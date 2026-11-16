@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { locale } from '../i18n';
 import { useCatalog } from '../store/CatalogContext';
 import {
-  DEFAULT_CARD, downloadJson, exportPayload, parseImport, slugify, useLoadouts, type Loadout,
+  DEFAULT_CARD, MAX_IMPORT_BYTES, MAX_LOADOUTS, downloadJson, exportPayload, parseImport, slugify, useLoadouts,
+  type Loadout,
 } from '../store/loadouts';
 import {
   IconCheck, IconClose, IconCopy, IconDownload, IconEdit, IconPlus, IconTrash, IconUpload,
@@ -31,7 +32,11 @@ export function InventoryDrawer({ onClose }: { onClose: () => void }) {
   const onImport = async (file: File | undefined) => {
     if (!file) return;
     try {
-      const list = parseImport(await file.text());
+      // check the size before reading, so a huge file is never loaded into memory
+      if (file.size > MAX_IMPORT_BYTES) throw new Error(t('errors.fileTooLarge'));
+      const room = MAX_LOADOUTS - state.loadouts.length;
+      if (room <= 0) throw new Error(t('errors.limitReached', { max: MAX_LOADOUTS }));
+      const list = parseImport(await file.text()).slice(0, room);
       dispatch({ type: 'import', loadouts: list });
       toast(t('inventory.imported', { count: list.length }));
     } catch (e) {

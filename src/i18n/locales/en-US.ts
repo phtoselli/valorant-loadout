@@ -37,6 +37,8 @@ const enUS: Dict = {
     storage: 'Could not save in this browser. Export your inventories so you don’t lose them.',
     invalidJson: 'Invalid JSON file',
     noValidLoadout: 'No valid inventory found in the file.',
+    fileTooLarge: 'File too large (2 MB max).',
+    limitReached: 'Limit of {{max}} inventories reached. Delete one to import more.',
   },
   nav: {
     home: 'Home',

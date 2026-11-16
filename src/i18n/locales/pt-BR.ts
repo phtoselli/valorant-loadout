@@ -40,6 +40,8 @@ const ptBR = {
     storage: 'Não foi possível salvar neste navegador. Exporte seus inventários para não perdê-los.',
     invalidJson: 'Arquivo JSON inválido',
     noValidLoadout: 'Nenhum inventário válido encontrado no arquivo.',
+    fileTooLarge: 'Arquivo muito grande (máximo de 2 MB).',
+    limitReached: 'Limite de {{max}} inventários atingido. Exclua algum para importar mais.',
   },
   nav: {
     home: 'Início',

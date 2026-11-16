@@ -35,6 +35,14 @@ npm run cf:deploy       # publicação manual (opcional; o normal é só dar pus
 ```
 
 `public/_headers` define o cache permanente de `/assets/*` e os cabeçalhos de segurança (CSP, `X-Frame-Options` etc.). A CSP libera apenas `valorant-api.com`, `media.valorant-api.com`, `valorant.dyn.riotcdn.net` (vídeos das skins) e o Google Fonts. Se a API passar a usar outro domínio, ele precisa ser adicionado lá.
+## Segurança e privacidade
+
+- **Site 100% estático:** não tem servidor, login nem segredos. Não existe nada do lado do servidor para atacar, e ninguém consegue gerar custo na conta da Cloudflare.
+- **Importação de JSON:** os arquivos podem vir de outras pessoas, então são tratados como não confiáveis. O limite é de 2 MB e 100 inventários. Todo id precisa ser um UUID, os textos são cortados no tamanho máximo e caracteres de controle ou de inversão de direção são removidos. O React renderiza tudo como texto.
+- **CSP restritiva em `public/_headers`:** só scripts do próprio site e, se ativado, o beacon do Cloudflare Web Analytics. Mídia só da valorant-api e da Riot CDN. O site não pode ser embutido em iframes.
+- **Fontes empacotadas:** vêm do próprio build via `@fontsource`, sem chamar o Google Fonts, então o IP dos visitantes não vai para terceiros. As únicas chamadas externas são para a valorant-api.com e a Riot CDN, que fornecem os dados e as imagens do jogo.
+- **Dependabot:** `.github/dependabot.yml` abre PRs semanais de atualização de dependências, e cada PR ganha um link de prévia no Pages.
+
 ## Traduções
 
 Os textos da interface ficam em `src/i18n/locales/`. O `pt-BR.ts` é a fonte, e `en-US.ts` e `es-ES.ts` são tipados contra ele: uma chave faltando ou sobrando quebra o `npm run build`.

@@ -1,11 +1,20 @@
-# Cloudflare (Workers static assets / Pages) response headers.
+# Cloudflare Pages response headers.
 # Vite fingerprints everything under /assets, so it can be cached forever.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Content-Security-Policy, origin by origin:
+#   self                          the app itself (scripts, styles, bundled fonts)
+#   valorant-api.com              game data (connect-src)
+#   media.valorant-api.com        images / some videos
+#   valorant.dyn.riotcdn.net      skin preview videos
+#   static.cloudflareinsights.com / cloudflareinsights.com
+#                                 Cloudflare Web Analytics beacon (cookieless), if enabled
 /*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self' data: https://media.valorant-api.com https://valorant.dyn.riotcdn.net; media-src https://media.valorant-api.com https://valorant.dyn.riotcdn.net; connect-src https://valorant-api.com https://cloudflareinsights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://media.valorant-api.com https://valorant.dyn.riotcdn.net; media-src https://media.valorant-api.com https://valorant.dyn.riotcdn.net; connect-src https://valorant-api.com; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()

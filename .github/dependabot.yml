@@ -1,0 +1,12 @@
+# Opens a pull request when a dependency has a new version (security fixes included).
+# Cloudflare Pages builds a preview URL for every PR, so updates can be checked before merging.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]

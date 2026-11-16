@@ -37,6 +37,8 @@ const esES: Dict = {
     storage: 'No se pudo guardar en este navegador. Exporta tus inventarios para no perderlos.',
     invalidJson: 'Archivo JSON no válido',
     noValidLoadout: 'No se encontró ningún inventario válido en el archivo.',
+    fileTooLarge: 'Archivo demasiado grande (máximo 2 MB).',
+    limitReached: 'Se alcanzó el límite de {{max}} inventarios. Elimina alguno para importar más.',
   },
   nav: {
     home: 'Inicio',
