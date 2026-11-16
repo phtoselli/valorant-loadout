@@ -1,4 +1,6 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
+import { useToast } from '../components/Toast';
+import i18n from '../i18n';
 
 export interface WeaponSlot {
   skinId: string;
@@ -41,14 +43,14 @@ const STORAGE_KEY = 'vlb:state';
 const uid = () =>
   (crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
 
-export function newLoadout(name = 'Novo inventário'): Loadout {
+export function newLoadout(name = i18n.t('inventory.defaultName')): Loadout {
   const now = Date.now();
   return {
     id: uid(),
     name,
     createdAt: now,
     updatedAt: now,
-    profile: { name: 'Agente', tag: 'BR1', level: 1, cardId: DEFAULT_CARD, titleId: null },
+    profile: { name: i18n.t('profile.defaultName'), tag: 'BR1', level: 1, cardId: DEFAULT_CARD, titleId: null },
     weapons: {},
     sprays: Array(SPRAY_SLOTS).fill(null),
   };
@@ -106,7 +108,7 @@ export function parseImport(text: string): Loadout[] {
       ? json.loadouts
       : [json];
   const out = list.map(sanitizeLoadout).filter((l): l is Loadout => !!l);
-  if (!out.length) throw new Error('Nenhum inventário válido encontrado no arquivo.');
+  if (!out.length) throw new Error(i18n.t('errors.noValidLoadout'));
   return out;
 }
 
@@ -134,7 +136,7 @@ function load(): State {
   } catch {
     /* storage blocked or corrupted: fall through to a fresh state */
   }
-  const first = newLoadout('Meu inventário');
+  const first = newLoadout(i18n.t('inventory.defaultName'));
   return { version: 1, activeId: first.id, loadouts: [first] };
 }
 
@@ -163,7 +165,7 @@ function patchActive(s: State, fn: (l: Loadout) => Loadout): State {
 function reducer(s: State, a: Action): State {
   switch (a.type) {
     case 'create': {
-      const l = newLoadout(a.name || `Inventário ${s.loadouts.length + 1}`);
+      const l = newLoadout(a.name || i18n.t('inventory.numberedName', { n: s.loadouts.length + 1 }));
       return { ...s, activeId: l.id, loadouts: [...s.loadouts, l] };
     }
     case 'duplicate': {
@@ -173,7 +175,7 @@ function reducer(s: State, a: Action): State {
       const copy: Loadout = {
         ...structuredClone(src),
         id: uid(),
-        name: `${src.name} (cópia)`.slice(0, 60),
+        name: i18n.t('inventory.copyName', { name: src.name }).slice(0, 60),
         createdAt: now,
         updatedAt: now,
       };
@@ -191,7 +193,7 @@ function reducer(s: State, a: Action): State {
       };
     case 'remove': {
       let loadouts = s.loadouts.filter((l) => l.id !== a.id);
-      if (!loadouts.length) loadouts = [newLoadout('Meu inventário')];
+      if (!loadouts.length) loadouts = [newLoadout(i18n.t('inventory.defaultName'))];
       const activeId = loadouts.some((l) => l.id === s.activeId) ? s.activeId : loadouts[0].id;
       return { ...s, activeId, loadouts };
     }
@@ -232,14 +234,22 @@ const Ctx = createContext<Api | null>(null);
 
 export function LoadoutProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, load);
+  const toast = useToast();
+  const saveFailed = useRef(false);
 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveFailed.current = false;
     } catch {
-      /* quota / private mode: keep working in memory */
+      // quota exceeded or storage blocked: keep working in memory, but say so once per failure
+      // streak so the user can export before closing the tab
+      if (!saveFailed.current) {
+        saveFailed.current = true;
+        toast(i18n.t('errors.storage'), true);
+      }
     }
-  }, [state]);
+  }, [state, toast]);
 
   const api = useMemo<Api>(() => {
     const active = state.loadouts.find((l) => l.id === state.activeId) ?? state.loadouts[0];

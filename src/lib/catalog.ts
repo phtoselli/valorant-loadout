@@ -1,20 +1,13 @@
 import type { Ability, ContentTier, LevelBorder, Skin, SkinChroma, Weapon } from '../api/types';
 import { RANDOM_FAVORITE_THEME } from '../api/valorant';
+import i18n from '../i18n';
 
 export type CategoryKey = 'Sidearm' | 'SMG' | 'Shotgun' | 'Rifle' | 'Sniper' | 'Heavy' | 'Melee';
 
 export const categoryOf = (w: Weapon): CategoryKey =>
   w.category.replace('EEquippableCategory::', '') as CategoryKey;
 
-export const CATEGORY_LABEL: Record<CategoryKey, string> = {
-  Sidearm: 'Pistolas',
-  SMG: 'Submetralhadoras',
-  Shotgun: 'Escopetas',
-  Rifle: 'Fuzis',
-  Sniper: 'Fuzis de precisão',
-  Heavy: 'Armas pesadas',
-  Melee: 'Corpo a corpo',
-};
+export const categoryLabel = (c: CategoryKey) => i18n.t(`categories.${c}`);
 
 /**
  * Column layout of the in-game Collection loadout grid.
@@ -45,32 +38,16 @@ export const chromaRender = (c: SkinChroma | undefined, fallback: string) =>
 
 /** Strip the skin name + "Nível X" noise from a chroma name to get just the variant label. */
 export function chromaLabel(chroma: SkinChroma, index: number) {
-  if (index === 0) return 'Padrão';
+  if (index === 0) return i18n.t('weapon.defaultChroma');
   const m = chroma.displayName.match(/\(([^)]+)\)/);
   return (m ? m[1] : chroma.displayName).replace(/\s+/g, ' ').trim();
 }
 
-const LEVEL_ITEM_LABEL: Record<string, string> = {
-  VFX: 'Efeitos visuais',
-  Animation: 'Animação',
-  Finisher: 'Finalizador',
-  SoundEffects: 'Efeitos sonoros',
-  KillCounter: 'Contador de abates',
-  KillBanner: 'Banner de abate',
-  KillEffect: 'Efeito de abate',
-  InspectAndKill: 'Inspeção e abate',
-  TopFrag: 'Top frag',
-  Transformation: 'Transformação',
-  HeartbeatAndMapSensor: 'Sensor de batimentos',
-  FishAnimation: 'Animação do peixe',
-  SongShuffle: 'Troca de música',
-  AttackerDefenderSwap: 'Troca ataque/defesa',
-  Randomizer: 'Aleatório',
-  Voiceover: 'Narração',
-};
-
-export const levelItemLabel = (item: string | null) =>
-  item ? LEVEL_ITEM_LABEL[item.replace('EEquippableSkinLevelItem::', '')] ?? 'Melhoria' : 'Base';
+export function levelItemLabel(item: string | null) {
+  if (!item) return i18n.t('levelItem.base');
+  const key = `levelItem.${item.replace('EEquippableSkinLevelItem::', '')}`;
+  return i18n.exists(key) ? i18n.t(key) : i18n.t('levelItem.upgrade');
+}
 
 export const tierColor = (t: ContentTier | undefined) =>
   t ? `#${t.highlightColor.slice(0, 6)}` : 'transparent';

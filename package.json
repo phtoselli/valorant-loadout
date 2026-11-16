@@ -7,11 +7,16 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "cf:preview": "npm run build && wrangler pages dev --port 8787",
+    "cf:deploy": "npm run build && wrangler pages deploy",
+    "cf:dev": "wrangler pages dev --port 8787"
   },
   "dependencies": {
+    "i18next": "23.16.8",
     "react": "18.3.1",
     "react-dom": "18.3.1",
+    "react-i18next": "15.1.4",
     "react-router-dom": "6.28.0"
   },
   "devDependencies": {
@@ -19,6 +24,10 @@
     "@types/react-dom": "18.3.1",
     "@vitejs/plugin-react": "4.3.4",
     "typescript": "5.6.3",
-    "vite": "5.4.11"
+    "vite": "5.4.11",
+    "wrangler": "4.162.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

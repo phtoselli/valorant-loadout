@@ -1,0 +1,8 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare Pages project: static Vite build, no server code.
+  // Served at https://valorant-loadout.pages.dev and rebuilt on every push to main.
+  "name": "valorant-loadout",
+  "compatibility_date": "2026-11-01",
+  "pages_build_output_dir": "./dist"
+}

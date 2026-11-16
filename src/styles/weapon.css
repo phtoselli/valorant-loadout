@@ -685,3 +685,13 @@
     padding: 10px;
   }
 }
+
+/* ---------------- fit-to-viewport (desktop) ---------------- */
+@media (min-width: 981px) and (min-height: 560px) {
+  .wscreen {
+    height: auto;
+    min-height: 0;
+    padding-top: clamp(10px, 2vh, 18px);
+    padding-bottom: clamp(10px, 2vh, 22px);
+  }
+}

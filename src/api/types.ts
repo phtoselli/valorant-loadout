@@ -126,6 +126,23 @@ export interface PlayerCard {
   smallArt: string;
   wideArt: string;
   largeArt: string;
+  isHiddenIfNotOwned: boolean;
+  /** e.g. ShooterGame/Content/Personalization/PlayerCards/<Source>/... — the folder hints at where the card comes from */
+  assetPath: string;
+}
+
+export interface ContractReward {
+  type: string;
+  uuid: string;
+}
+
+export interface Contract {
+  uuid: string;
+  displayName: string;
+  content: {
+    relationType: 'Agent' | 'Event' | 'Season' | null;
+    chapters: { levels: { reward: ContractReward }[]; freeRewards: ContractReward[] | null }[] | null;
+  };
 }
 
 export interface PlayerTitle {

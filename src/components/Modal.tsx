@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { IconClose } from './Icons';
 
 interface Props {
@@ -14,11 +15,16 @@ interface Props {
 
 export function Modal({ title, eyebrow, onClose, children, footer, width, className }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
+  // read the latest onClose through a ref so the mount effect (focus, scroll lock) runs once,
+  // even though callers pass a new inline function on every render
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
     window.addEventListener('keydown', onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -27,7 +33,7 @@ export function Modal({ title, eyebrow, onClose, children, footer, width, classN
       document.body.style.overflow = overflow;
       prev?.focus?.();
     };
-  }, [onClose]);
+  }, []);
 
   return createPortal(
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -44,7 +50,7 @@ export function Modal({ title, eyebrow, onClose, children, footer, width, classN
             {eyebrow && <div className="eyebrow" style={{ marginBottom: 8 }}>{eyebrow}</div>}
             <div className="modal-title">{title}</div>
           </div>
-          <button className="icon-btn" onClick={onClose} aria-label="Fechar">
+          <button className="icon-btn" onClick={onClose} aria-label={t('common.close')}>
             <IconClose />
           </button>
         </div>

@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { Weapon } from '../../api/types';
 import { IconInfo } from '../../components/Icons';
-import { CATEGORY_LABEL, COLLECTION_COLUMNS, categoryOf, weaponsByCategory } from '../../lib/catalog';
+import { categoryLabel, COLLECTION_COLUMNS, categoryOf, weaponsByCategory } from '../../lib/catalog';
 import { resolveSlot } from '../../lib/equipped';
 import { useCatalog } from '../../store/CatalogContext';
 import { useLoadouts } from '../../store/loadouts';
@@ -10,6 +11,7 @@ import { IdentityPanel } from './IdentityPanel';
 import { WeaponStatsModal } from './WeaponStatsModal';
 
 export function CollectionPage() {
+  const { t } = useTranslation();
   const { weapons } = useCatalog();
   const { active } = useLoadouts();
   const [statsFor, setStatsFor] = useState<Weapon | null>(null);
@@ -19,18 +21,18 @@ export function CollectionPage() {
     <main className="page collection">
       <div className="coll-head">
         <div>
-          <div className="eyebrow">Coleção</div>
-          <h1 className="display coll-title">Loadout</h1>
+          <div className="eyebrow">{t('collection.eyebrow')}</div>
+          <h1 className="display coll-title">{t('collection.title')}</h1>
         </div>
         <div className="coll-meta">
-          <span className="label">Inventário</span>
+          <span className="label">{t('collection.inventory')}</span>
           <strong>{active.name}</strong>
-          <span className="label">{custom}/{weapons.length} personalizadas</span>
+          <span className="label">{t('collection.customized', { custom, total: weapons.length })}</span>
         </div>
       </div>
 
       <div className="coll-layout">
-        <section className="loadout-grid" aria-label="Armas">
+        <section className="loadout-grid" aria-label={t('collection.weapons')}>
           {COLLECTION_COLUMNS.map((cats, ci) => (
             <div className="loadout-col" key={ci}>
               {cats.map((cat) => {
@@ -38,7 +40,7 @@ export function CollectionPage() {
                 if (!list.length) return null;
                 return (
                   <div className="loadout-group" key={cat}>
-                    <div className="group-label">{CATEGORY_LABEL[cat]}</div>
+                    <div className="group-label">{categoryLabel(cat)}</div>
                     {list.map((w) => (
                       <WeaponTile key={w.uuid} weapon={w} onStats={() => setStatsFor(w)} />
                     ))}
@@ -58,6 +60,7 @@ export function CollectionPage() {
 }
 
 function WeaponTile({ weapon, onStats }: { weapon: Weapon; onStats: () => void }) {
+  const { t } = useTranslation();
   const { buddyById } = useCatalog();
   const { active } = useLoadouts();
   const slot = active.weapons[weapon.uuid];
@@ -79,7 +82,7 @@ function WeaponTile({ weapon, onStats }: { weapon: Weapon; onStats: () => void }
         )}
       </Link>
       {weapon.weaponStats && (
-        <button className="wtile-info" onClick={onStats} title="Informações da arma" aria-label={`Informações da ${weapon.displayName}`}>
+        <button className="wtile-info" onClick={onStats} title={t('collection.weaponInfo')} aria-label={t('collection.weaponInfoFor', { name: weapon.displayName })}>
           <IconInfo />
         </button>
       )}

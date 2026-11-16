@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
+import { locale } from '../i18n';
 import { useCatalog } from '../store/CatalogContext';
 import {
   DEFAULT_CARD, downloadJson, exportPayload, parseImport, slugify, useLoadouts, type Loadout,
@@ -9,27 +11,31 @@ import {
 } from './Icons';
 import { useToast } from './Toast';
 
-const fmt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const fmtDate = (ts: number) =>
+  new Intl.DateTimeFormat(locale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(ts);
 
 export function InventoryDrawer({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
   const { state, dispatch } = useLoadouts();
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, []);
 
   const onImport = async (file: File | undefined) => {
     if (!file) return;
     try {
       const list = parseImport(await file.text());
       dispatch({ type: 'import', loadouts: list });
-      toast(`${list.length} inventário(s) importado(s)`);
+      toast(t('inventory.imported', { count: list.length }));
     } catch (e) {
-      toast(e instanceof SyntaxError ? 'Arquivo JSON inválido' : (e as Error).message, true);
+      toast(e instanceof SyntaxError ? t('errors.invalidJson') : (e as Error).message, true);
     } finally {
       if (fileRef.current) fileRef.current.value = '';
     }
@@ -37,13 +43,13 @@ export function InventoryDrawer({ onClose }: { onClose: () => void }) {
 
   return createPortal(
     <div className="drawer-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside className="drawer" role="dialog" aria-label="Inventários">
+      <aside className="drawer" role="dialog" aria-label={t('inventory.title')}>
         <div className="drawer-head">
           <div>
-            <div className="eyebrow">Salvos neste navegador</div>
-            <div className="display drawer-title">Inventários</div>
+            <div className="eyebrow">{t('inventory.savedHere')}</div>
+            <div className="display drawer-title">{t('inventory.title')}</div>
           </div>
-          <button className="icon-btn" onClick={onClose} aria-label="Fechar"><IconClose /></button>
+          <button className="icon-btn" onClick={onClose} aria-label={t('common.close')}><IconClose /></button>
         </div>
 
         <div className="drawer-list">
@@ -54,19 +60,19 @@ export function InventoryDrawer({ onClose }: { onClose: () => void }) {
 
         <div className="drawer-foot">
           <button className="btn sm" onClick={() => dispatch({ type: 'create' })}>
-            <IconPlus /> Novo
+            <IconPlus /> {t('inventory.new')}
           </button>
           <button className="btn ghost sm" onClick={() => fileRef.current?.click()}>
-            <IconUpload /> Importar
+            <IconUpload /> {t('inventory.import')}
           </button>
           <button
             className="btn ghost sm"
             onClick={() => {
-              downloadJson('inventarios-valorant.json', exportPayload(state.loadouts));
-              toast('Todos os inventários exportados');
+              downloadJson(`${t('inventory.exportFile')}.json`, exportPayload(state.loadouts));
+              toast(t('inventory.exportedAll'));
             }}
           >
-            <IconDownload /> Exportar todos
+            <IconDownload /> {t('inventory.exportAll')}
           </button>
           <input
             ref={fileRef}
@@ -83,6 +89,7 @@ export function InventoryDrawer({ onClose }: { onClose: () => void }) {
 }
 
 function LoadoutRow({ loadout, active, onPicked }: { loadout: Loadout; active: boolean; onPicked: () => void }) {
+  const { t } = useTranslation();
   const { dispatch } = useLoadouts();
   const { cardById } = useCatalog();
   const toast = useToast();
@@ -103,70 +110,84 @@ function LoadoutRow({ loadout, active, onPicked }: { loadout: Loadout; active: b
     setEditing(false);
   };
 
+  const startEditing = () => {
+    setName(loadout.name);
+    setEditing(true);
+  };
+
+  const content = (
+    <>
+      {card && <img src={card.wideArt} alt="" className="inv-row-art" loading="lazy" />}
+      <span className="inv-row-text">
+        {editing ? (
+          <input
+            className="input"
+            value={name}
+            autoFocus
+            maxLength={60}
+            aria-label={t('inventory.nameLabel')}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') commit();
+              if (e.key === 'Escape') {
+                e.stopPropagation();
+                setEditing(false);
+              }
+            }}
+          />
+        ) : (
+          <span className="inv-row-name">{loadout.name}</span>
+        )}
+        <span className="inv-row-meta">
+          {loadout.profile.name}#{loadout.profile.tag} · {t('inventory.customized', { count: custom })} · {fmtDate(loadout.updatedAt)}
+        </span>
+      </span>
+      {active && <span className="inv-row-badge">{t('inventory.active')}</span>}
+    </>
+  );
+
   return (
     <div className={`inv-row ${active ? 'active' : ''}`}>
-      <button
-        className="inv-row-main"
-        onClick={() => {
-          dispatch({ type: 'select', id: loadout.id });
-          onPicked();
-        }}
-        disabled={editing}
-      >
-        {card && <img src={card.wideArt} alt="" className="inv-row-art" loading="lazy" />}
-        <span className="inv-row-text">
-          {editing ? (
-            <input
-              className="input"
-              value={name}
-              autoFocus
-              maxLength={60}
-              onClick={(e) => e.stopPropagation()}
-              onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') commit();
-                if (e.key === 'Escape') {
-                  e.stopPropagation();
-                  setEditing(false);
-                  setName(loadout.name);
-                }
-              }}
-            />
-          ) : (
-            <span className="inv-row-name">{loadout.name}</span>
-          )}
-          <span className="inv-row-meta">
-            {loadout.profile.name}#{loadout.profile.tag} · {custom} arma{custom === 1 ? '' : 's'} personalizada{custom === 1 ? '' : 's'} · {fmt.format(loadout.updatedAt)}
-          </span>
-        </span>
-        {active && <span className="inv-row-badge">Ativo</span>}
-      </button>
+      {/* an <input> can't live inside a <button>, so the row becomes a plain block while renaming */}
+      {editing ? (
+        <div className="inv-row-main">{content}</div>
+      ) : (
+        <button
+          className="inv-row-main"
+          onClick={() => {
+            dispatch({ type: 'select', id: loadout.id });
+            onPicked();
+          }}
+        >
+          {content}
+        </button>
+      )}
       <div className="inv-row-actions">
         {editing ? (
-          <button className="icon-btn" onClick={commit} title="Salvar nome"><IconCheck /></button>
+          <button className="icon-btn" onClick={commit} title={t('inventory.saveName')}><IconCheck /></button>
         ) : (
-          <button className="icon-btn" onClick={() => setEditing(true)} title="Renomear"><IconEdit /></button>
+          <button className="icon-btn" onClick={startEditing} title={t('inventory.rename')}><IconEdit /></button>
         )}
-        <button className="icon-btn" onClick={() => dispatch({ type: 'duplicate', id: loadout.id })} title="Duplicar">
+        <button className="icon-btn" onClick={() => dispatch({ type: 'duplicate', id: loadout.id })} title={t('inventory.duplicate')}>
           <IconCopy />
         </button>
         <button
           className="icon-btn"
-          title="Exportar JSON"
+          title={t('inventory.export')}
           onClick={() => {
             downloadJson(`${slugify(loadout.name)}.json`, exportPayload([loadout]));
-            toast('Inventário exportado');
+            toast(t('inventory.exported'));
           }}
         >
           <IconDownload />
         </button>
         <button
           className={`icon-btn ${confirmDel ? 'danger-on' : ''}`}
-          title={confirmDel ? 'Clique de novo para excluir' : 'Excluir'}
+          title={confirmDel ? t('inventory.confirmDelete') : t('inventory.delete')}
           onClick={() => {
             if (!confirmDel) return setConfirmDel(true);
             dispatch({ type: 'remove', id: loadout.id });
-            toast('Inventário excluído');
+            toast(t('inventory.deleted'));
           }}
         >
           {confirmDel ? <IconCheck /> : <IconTrash />}

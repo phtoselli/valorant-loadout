@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import type { Skin, Weapon } from '../../api/types';
 import {
@@ -7,7 +8,7 @@ import {
 import { SearchBox, useIncremental, useSearch } from '../../components/Picker';
 import { useToast } from '../../components/Toast';
 import {
-  CATEGORY_LABEL, categoryOf, chromaLabel, isPickableSkin, levelItemLabel, skinThumb, tierColor,
+  categoryLabel, categoryOf, chromaLabel, isPickableSkin, levelItemLabel, skinThumb, tierColor,
 } from '../../lib/catalog';
 import { resolveSlot } from '../../lib/equipped';
 import { useCatalog } from '../../store/CatalogContext';
@@ -17,15 +18,18 @@ import { WeaponStatsModal } from './WeaponStatsModal';
 export function WeaponPage() {
   const { weaponId } = useParams();
   const { weaponById } = useCatalog();
+  const { active } = useLoadouts();
   const weapon = weaponId ? weaponById.get(weaponId) : undefined;
   if (!weapon) return <Navigate to="/" replace />;
-  return <WeaponScreen key={weapon.uuid} weapon={weapon} />;
+  // the preview is seeded from the equipped slot, so start over when the weapon or the inventory changes
+  return <WeaponScreen key={`${weapon.uuid}:${active.id}`} weapon={weapon} />;
 }
 
 const slotEq = (a: WeaponSlot, b: WeaponSlot) =>
   a.skinId === b.skinId && a.chromaId === b.chromaId && a.levelId === b.levelId && a.buddyId === b.buddyId;
 
 function WeaponScreen({ weapon }: { weapon: Weapon }) {
+  const { t } = useTranslation();
   const { buddyById, tierById } = useCatalog();
   const { active, dispatch } = useLoadouts();
   const toast = useToast();
@@ -59,7 +63,7 @@ function WeaponScreen({ weapon }: { weapon: Weapon }) {
   const equip = () => {
     const isDefault = preview.skinId === weapon.defaultSkinUuid && !preview.buddyId;
     dispatch({ type: 'equip', weaponId: weapon.uuid, slot: isDefault ? null : preview });
-    toast(`${weapon.displayName} equipada`);
+    toast(t('weapon.equippedToast', { name: weapon.displayName }));
   };
 
   const reset = () => {
@@ -74,17 +78,17 @@ function WeaponScreen({ weapon }: { weapon: Weapon }) {
       {r.skin.wallpaper && <img className="wscreen-wall" src={r.skin.wallpaper} alt="" />}
 
       <div className="wscreen-head">
-        <Link to="/" className="icon-btn" aria-label="Voltar para a coleção"><IconBack /></Link>
+        <Link to="/" className="icon-btn" aria-label={t('weapon.back')}><IconBack /></Link>
         <div className="crumbs">
-          <Link to="/">Coleção</Link>
+          <Link to="/">{t('nav.collection')}</Link>
           <span>/</span>
-          <span className="label">{CATEGORY_LABEL[categoryOf(weapon)]}</span>
+          <span className="label">{categoryLabel(categoryOf(weapon))}</span>
           <span>/</span>
           <strong>{weapon.displayName}</strong>
         </div>
         {weapon.weaponStats && (
           <button className="btn ghost sm" onClick={() => setStats(true)}>
-            <IconInfo /> Info da arma
+            <IconInfo /> {t('weapon.info')}
           </button>
         )}
       </div>
@@ -94,11 +98,11 @@ function WeaponScreen({ weapon }: { weapon: Weapon }) {
         <section className="wpanel wlist">
           <div className="wtabs" role="tablist">
             <button role="tab" aria-selected={tab === 'skins'} className={tab === 'skins' ? 'on' : ''} onClick={() => setTab('skins')}>
-              Skins <span>{weapon.skins.filter(isPickableSkin).length}</span>
+              {t('weapon.skins')} <span>{weapon.skins.filter(isPickableSkin).length}</span>
             </button>
             {!isMelee && (
               <button role="tab" aria-selected={tab === 'buddies'} className={tab === 'buddies' ? 'on' : ''} onClick={() => setTab('buddies')}>
-                Chaveiros
+                {t('weapon.buddies')}
               </button>
             )}
           </div>
@@ -120,7 +124,7 @@ function WeaponScreen({ weapon }: { weapon: Weapon }) {
             )}
             <h1 className="display">{r.skin.displayName}</h1>
             {r.skin.chromas.length > 1 && (
-              <div className="label">Variante · {chromaLabel(r.chroma, r.skin.chromas.indexOf(r.chroma))}</div>
+              <div className="label">{t('weapon.variant', { name: chromaLabel(r.chroma, r.skin.chromas.indexOf(r.chroma)) })}</div>
             )}
           </div>
 
@@ -138,7 +142,7 @@ function WeaponScreen({ weapon }: { weapon: Weapon }) {
           </div>
 
           {r.buddy && (
-            <div className="wstage-buddy-name label">Chaveiro · {r.buddy.displayName}</div>
+            <div className="wstage-buddy-name label">{t('weapon.buddyLabel', { name: r.buddy.displayName })}</div>
           )}
         </section>
 
@@ -146,7 +150,7 @@ function WeaponScreen({ weapon }: { weapon: Weapon }) {
         <section className="wpanel wside">
           {r.skin.chromas.length > 1 && (
             <div className="wside-block">
-              <div className="group-label">Variantes</div>
+              <div className="group-label">{t('weapon.variants')}</div>
               <div className="swatches">
                 {r.skin.chromas.map((c, i) => (
                   <button
@@ -161,7 +165,7 @@ function WeaponScreen({ weapon }: { weapon: Weapon }) {
               </div>
               {r.chroma.streamedVideo && (
                 <button className="chip" onClick={() => setVideo(video === r.chroma.streamedVideo ? null : r.chroma.streamedVideo)}>
-                  {video === r.chroma.streamedVideo ? <IconStop /> : <IconPlay />} Prévia da variante
+                  {video === r.chroma.streamedVideo ? <IconStop /> : <IconPlay />} {t('weapon.variantPreview')}
                 </button>
               )}
             </div>
@@ -169,14 +173,14 @@ function WeaponScreen({ weapon }: { weapon: Weapon }) {
 
           {r.skin.levels.length > 1 && (
             <div className="wside-block">
-              <div className="group-label">Níveis</div>
+              <div className="group-label">{t('weapon.levels')}</div>
               <div className="levels">
                 {r.skin.levels.map((l, i) => (
                   <div key={l.uuid} className={`level-row-item ${i <= levelIndex ? 'unlocked' : ''} ${l.uuid === r.level.uuid ? 'on' : ''}`}>
                     <button className="level-main" onClick={() => setPreview((p) => ({ ...p, levelId: l.uuid }))}>
                       <span className="level-num">{i + 1}</span>
                       <span className="level-text">
-                        <strong>Nível {i + 1}</strong>
+                        <strong>{t('weapon.level', { n: i + 1 })}</strong>
                         <small>{levelItemLabel(l.levelItem)}</small>
                       </span>
                     </button>
@@ -184,7 +188,7 @@ function WeaponScreen({ weapon }: { weapon: Weapon }) {
                       <button
                         className={`level-play ${video === l.streamedVideo ? 'on' : ''}`}
                         onClick={() => setVideo(video === l.streamedVideo ? null : l.streamedVideo)}
-                        aria-label={`Vídeo do nível ${i + 1}`}
+                        aria-label={t('weapon.levelVideo', { n: i + 1 })}
                       >
                         {video === l.streamedVideo ? <IconStop /> : <IconPlay />}
                       </button>
@@ -197,17 +201,17 @@ function WeaponScreen({ weapon }: { weapon: Weapon }) {
 
           {r.skin.levels.length <= 1 && r.skin.chromas.length <= 1 && (
             <div className="wside-block wside-note">
-              <div className="group-label">Detalhes</div>
-              <p>Esta skin não possui variantes nem níveis de melhoria.</p>
+              <div className="group-label">{t('weapon.details')}</div>
+              <p>{t('weapon.noUpgrades')}</p>
             </div>
           )}
 
           <div className="wside-actions">
             <button className="btn equip" onClick={equip} disabled={isEquipped}>
-              {isEquipped ? (<><IconCheck /> Equipado</>) : 'Equipar'}
+              {isEquipped ? (<><IconCheck /> {t('weapon.equipped')}</>) : t('weapon.equip')}
             </button>
-            <button className="btn ghost sm" onClick={reset} title="Voltar para a skin padrão">
-              <IconReset /> Padrão
+            <button className="btn ghost sm" onClick={reset} title={t('weapon.resetHint')}>
+              <IconReset /> {t('weapon.reset')}
             </button>
           </div>
         </section>
@@ -223,6 +227,7 @@ function WeaponScreen({ weapon }: { weapon: Weapon }) {
 function SkinList({ weapon, selected, equipped, onPick }: {
   weapon: Weapon; selected: string; equipped: string; onPick: (s: Skin) => void;
 }) {
+  const { t } = useTranslation();
   const { tiers, tierById } = useCatalog();
   const [tierFilter, setTierFilter] = useState<string | 'all'>('all');
   const skins = useMemo(() => {
@@ -245,9 +250,9 @@ function SkinList({ weapon, selected, equipped, onPick }: {
   return (
     <>
       <div className="wlist-tools">
-        <SearchBox value={q} onChange={setQ} placeholder={`Buscar skin de ${weapon.displayName}`} />
+        <SearchBox value={q} onChange={setQ} placeholder={t('weapon.searchSkin', { name: weapon.displayName })} />
         <div className="tier-chips">
-          <button className={`chip ${tierFilter === 'all' ? 'on' : ''}`} onClick={() => setTierFilter('all')}>Todas</button>
+          <button className={`chip ${tierFilter === 'all' ? 'on' : ''}`} onClick={() => setTierFilter('all')}>{t('weapon.allTiers')}</button>
           {sortedTiers.filter((t) => present.has(t.uuid)).map((t) => (
             <button
               key={t.uuid}
@@ -259,31 +264,31 @@ function SkinList({ weapon, selected, equipped, onPick }: {
             </button>
           ))}
           {present.has('none') && (
-            <button className={`chip ${tierFilter === 'none' ? 'on' : ''}`} onClick={() => setTierFilter('none')}>Outras</button>
+            <button className={`chip ${tierFilter === 'none' ? 'on' : ''}`} onClick={() => setTierFilter('none')}>{t('weapon.otherTiers')}</button>
           )}
         </div>
       </div>
       <div className="skin-grid">
         {visible.map((s) => {
-          const t = s.contentTierUuid ? tierById.get(s.contentTierUuid) : undefined;
+          const tier = s.contentTierUuid ? tierById.get(s.contentTierUuid) : undefined;
           return (
             <button
               key={s.uuid}
               className={`skin-cell ${s.uuid === selected ? 'on' : ''}`}
-              style={{ '--tc': tierColor(t) } as React.CSSProperties}
+              style={{ '--tc': tierColor(tier) } as React.CSSProperties}
               onClick={() => onPick(s)}
               title={s.displayName}
             >
               <span className="skin-cell-img"><img src={skinThumb(s, weapon)} alt="" loading="lazy" decoding="async" /></span>
               <span className="skin-cell-name">{s.displayName}</span>
-              {t && <img className="skin-cell-tier" src={t.displayIcon} alt="" />}
-              {s.uuid === equipped && <span className="skin-cell-eq" title="Equipada" />}
+              {tier && <img className="skin-cell-tier" src={tier.displayIcon} alt="" />}
+              {s.uuid === equipped && <span className="skin-cell-eq" title={t('weapon.equippedMark')} />}
             </button>
           );
         })}
       </div>
       {sentinel}
-      {!filtered.length && <div className="empty">Nenhuma skin</div>}
+      {!filtered.length && <div className="empty">{t('weapon.noSkins')}</div>}
     </>
   );
 }
@@ -291,19 +296,20 @@ function SkinList({ weapon, selected, equipped, onPick }: {
 /* ---------------- buddy list ---------------- */
 
 function BuddyList({ selected, onPick }: { selected: string | null; onPick: (id: string | null) => void }) {
+  const { t } = useTranslation();
   const { buddies } = useCatalog();
   const { q, setQ, filtered } = useSearch(buddies, (b) => b.displayName);
   const { visible, sentinel } = useIncremental(filtered, 90);
   return (
     <>
       <div className="wlist-tools">
-        <SearchBox value={q} onChange={setQ} placeholder="Buscar chaveiro" />
+        <SearchBox value={q} onChange={setQ} placeholder={t('weapon.searchBuddy')} />
       </div>
       <div className="skin-grid buddies">
         {!q && (
           <button className={`skin-cell ${selected === null ? 'on' : ''}`} onClick={() => onPick(null)}>
-            <span className="skin-cell-img"><span className="pick-none">Nenhum</span></span>
-            <span className="skin-cell-name">Sem chaveiro</span>
+            <span className="skin-cell-img"><span className="pick-none">{t('weapon.none')}</span></span>
+            <span className="skin-cell-name">{t('weapon.noBuddy')}</span>
           </button>
         )}
         {visible.map((b) => (

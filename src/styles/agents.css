@@ -596,3 +596,11 @@
   color: var(--teal);
   font-weight: 600;
 }
+
+/* ---------------- fit-to-viewport (desktop) ---------------- */
+@media (min-width: 981px) and (min-height: 560px) {
+  .agents {
+    height: auto;
+    min-height: 0;
+  }
+}

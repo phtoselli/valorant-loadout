@@ -1,12 +1,16 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router-dom';
 import type { Lang } from '../api/valorant';
+import { LANGS } from '../i18n';
 import { useCatalog } from '../store/CatalogContext';
 import { DEFAULT_CARD, useLoadouts } from '../store/loadouts';
+import { Flag } from './Flags';
 import { BrandGlyph, IconLayers } from './Icons';
 import { InventoryDrawer } from './InventoryDrawer';
 
 export function TopBar({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
+  const { t } = useTranslation();
   const { active, state } = useLoadouts();
   const { cardById } = useCatalog();
   const [open, setOpen] = useState(false);
@@ -15,7 +19,7 @@ export function TopBar({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => vo
   return (
     <>
       <header className="topbar">
-        <Link to="/" className="brand" aria-label="Início">
+        <Link to="/" className="brand" aria-label={t('nav.home')}>
           <span className="brand-mark"><BrandGlyph /></span>
           <span className="brand-name">
             Loadout
@@ -25,34 +29,37 @@ export function TopBar({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => vo
 
         <nav className="nav">
           <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>
-            Coleção
+            {t('nav.collection')}
           </NavLink>
           <NavLink to="/agentes" className={({ isActive }) => (isActive ? 'active' : '')}>
-            Agentes
+            {t('nav.agents')}
           </NavLink>
         </nav>
 
         <div className="topbar-right">
-          <button className="inv-trigger" onClick={() => setOpen(true)} title="Inventários salvos">
+          <button className="inv-trigger" onClick={() => setOpen(true)} title={t('nav.savedInventories')}>
             <IconLayers className="ico" />
             <span className="name">{active.name}</span>
             <span className="count">{state.loadouts.length}</span>
           </button>
-          <select
-            className="lang-select"
-            value={lang}
-            onChange={(e) => setLang(e.target.value as Lang)}
-            aria-label="Idioma dos dados"
-          >
-            <option value="pt-BR">PT-BR</option>
-            <option value="en-US">EN-US</option>
-            <option value="es-ES">ES-ES</option>
-          </select>
+          <label className="lang-pick" title={t(`lang.${lang}`)}>
+            <Flag lang={lang} className="lang-flag" />
+            <select
+              className="lang-select"
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Lang)}
+              aria-label={t('lang.label')}
+            >
+              {LANGS.map((l) => (
+                <option key={l} value={l}>{l.toUpperCase()}</option>
+              ))}
+            </select>
+          </label>
           <div className="mini-profile">
             {card && <img src={card.displayIcon} alt="" />}
             <div className="who">
               {active.profile.name}
-              <small>Nível {active.profile.level}</small>
+              <small>{t('nav.level', { level: active.profile.level })}</small>
             </div>
           </div>
         </div>

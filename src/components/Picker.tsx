@@ -1,14 +1,19 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IconSearch } from './Icons';
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function useSearch<T>(items: T[], key: (t: T) => string) {
   const [q, setQ] = useState('');
+  // callers pass `key` inline; keep it out of the memo deps so `filtered` (and the
+  // pagination in useIncremental that keys off it) stays stable across parent re-renders
+  const keyRef = useRef(key);
+  keyRef.current = key;
   const filtered = useMemo(() => {
     const n = norm(q.trim());
-    return n ? items.filter((i) => norm(key(i)).includes(n)) : items;
-  }, [items, q, key]);
+    return n ? items.filter((i) => norm(keyRef.current(i)).includes(n)) : items;
+  }, [items, q]);
   return { q, setQ, filtered };
 }
 
@@ -31,13 +36,14 @@ export function useIncremental<T>(items: T[], step = 90) {
 }
 
 export function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
+  const { t } = useTranslation();
   return (
     <label className="search">
       <IconSearch />
       <input
         className="input"
         value={value}
-        placeholder={placeholder ?? 'Buscar'}
+        placeholder={placeholder ?? t('common.search')}
         onChange={(e) => onChange(e.target.value)}
         autoFocus
       />
@@ -62,6 +68,7 @@ interface GridProps<T> {
 }
 
 export function PickerGrid<T>(p: GridProps<T>) {
+  const { t } = useTranslation();
   const { q, setQ, filtered } = useSearch(p.items, p.getName);
   const { visible, sentinel } = useIncremental(filtered);
   const style = {
@@ -76,7 +83,7 @@ export function PickerGrid<T>(p: GridProps<T>) {
       <div className="picker-tools">
         <SearchBox value={q} onChange={setQ} placeholder={p.placeholder} />
         {p.extraTools}
-        <span className="picker-count">{filtered.length} itens</span>
+        <span className="picker-count">{t('common.items', { count: filtered.length })}</span>
       </div>
       <div className="picker-grid" style={style}>
         {p.allowNone && !q && (
@@ -103,7 +110,7 @@ export function PickerGrid<T>(p: GridProps<T>) {
         })}
       </div>
       {sentinel}
-      {!filtered.length && <div className="empty">Nada encontrado</div>}
+      {!filtered.length && <div className="empty">{t('common.nothingFound')}</div>}
     </>
   );
 }

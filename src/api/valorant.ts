@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type {
-  Agent, Buddy, ContentTier, LevelBorder, PlayerCard, PlayerTitle, Spray, Weapon,
+  Agent, Buddy, ContentTier, Contract, LevelBorder, PlayerCard, PlayerTitle, Spray, Weapon,
 } from './types';
 
 const BASE = 'https://valorant-api.com/v1';
@@ -8,6 +8,7 @@ const BASE = 'https://valorant-api.com/v1';
 export type Lang = 'pt-BR' | 'en-US' | 'es-ES';
 
 export interface Catalog {
+  lang: Lang;
   weapons: Weapon[];
   agents: Agent[];
   cards: PlayerCard[];
@@ -30,7 +31,7 @@ function get<T>(path: string, lang: Lang): Promise<T> {
   if (!p) {
     p = fetch(url)
       .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status} em ${path}`);
+        if (!r.ok) throw new Error(`HTTP ${r.status} · ${path}`);
         return r.json();
       })
       .then((j: { data: T }) => j.data);
@@ -52,6 +53,7 @@ export async function loadCatalog(lang: Lang): Promise<Catalog> {
     get<ContentTier[]>('contenttiers', lang),
   ]);
   return {
+    lang,
     weapons,
     agents: agents
       .filter((a) => a.isPlayableCharacter)
@@ -67,20 +69,28 @@ export async function loadCatalog(lang: Lang): Promise<Catalog> {
   };
 }
 
-export type CatalogState =
-  | { status: 'loading' }
-  | { status: 'error'; error: string }
-  | { status: 'ready'; data: Catalog };
+/** Contracts (battle passes, agent gear, event passes): only the card picker needs them, so they load on demand. */
+export const loadContracts = (lang: Lang) => get<Contract[]>('contracts', lang);
+
+/**
+ * `data` keeps the last catalog that loaded, so switching language swaps the data in place
+ * instead of tearing the app down (and a failed switch leaves the previous language usable).
+ */
+export interface CatalogState {
+  data: Catalog | null;
+  loading: boolean;
+  error: string | null;
+}
 
 export function useCatalogLoader(lang: Lang): [CatalogState, () => void] {
-  const [state, setState] = useState<CatalogState>({ status: 'loading' });
+  const [state, setState] = useState<CatalogState>({ data: null, loading: true, error: null });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
-    setState({ status: 'loading' });
+    setState((s) => ({ ...s, loading: true, error: null }));
     loadCatalog(lang)
-      .then((data) => alive && setState({ status: 'ready', data }))
-      .catch((e: Error) => alive && setState({ status: 'error', error: e.message }));
+      .then((data) => alive && setState({ data, loading: false, error: null }))
+      .catch((e: Error) => alive && setState((s) => ({ ...s, loading: false, error: e.message })));
     return () => {
       alive = false;
     };

@@ -1,22 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { Ability, Agent } from '../../api/types';
 import { IconCheck } from '../../components/Icons';
 import { Modal } from '../../components/Modal';
 import { RichText } from '../../components/RichText';
 import { ABILITY_KEY, hexa, sortAbilities } from '../../lib/catalog';
+import i18n from '../../i18n';
 import { useCatalog } from '../../store/CatalogContext';
 
-const abilityLabel = (a: Ability) => (a.slot === 'Passive' ? 'Passiva' : ABILITY_KEY[a.slot] ?? '');
-const slotName: Record<string, string> = {
-  Grenade: 'Habilidade básica',
-  Ability1: 'Habilidade básica',
-  Ability2: 'Habilidade assinatura',
-  Ultimate: 'Ultimate',
-  Passive: 'Passiva',
+const abilityLabel = (a: Ability) => (a.slot === 'Passive' ? i18n.t('agents.passive') : ABILITY_KEY[a.slot] ?? '');
+const SLOT_KEY: Record<string, string> = {
+  Grenade: 'agents.basic',
+  Ability1: 'agents.basic',
+  Ability2: 'agents.signature',
+  Ultimate: 'agents.ultimate',
+  Passive: 'agents.passive',
 };
+const slotName = (slot: string) => (SLOT_KEY[slot] ? i18n.t(SLOT_KEY[slot]) : slot);
 
 export function AgentsPage() {
+  const { t } = useTranslation();
   const { agents, agentById } = useCatalog();
   const { agentId } = useParams();
   const navigate = useNavigate();
@@ -66,7 +70,7 @@ export function AgentsPage() {
       <div className="ag-stage">
         {/* ---- left: name, role, ability keys ---- */}
         <section className="ag-left" key={`l-${agent.uuid}`}>
-          <div className="eyebrow">Selecione seu agente</div>
+          <div className="eyebrow">{t('agents.selectAgent')}</div>
           <h1 className="display ag-name">{agent.displayName}</h1>
           {agent.role && (
             <div className="ag-role">
@@ -74,7 +78,7 @@ export function AgentsPage() {
               <span>{agent.role.displayName}</span>
             </div>
           )}
-          <div className="ag-abilities" role="tablist" aria-label="Habilidades">
+          <div className="ag-abilities" role="tablist" aria-label={t('agents.abilities')}>
             {abilities.map((a) => (
               <button
                 key={a.slot}
@@ -94,7 +98,7 @@ export function AgentsPage() {
           </div>
           {ability && (
             <div className="ag-ab-detail" key={ability.slot}>
-              <div className="label">{slotName[ability.slot] ?? ability.slot} · {abilityLabel(ability)}</div>
+              <div className="label">{slotName(ability.slot)} · {abilityLabel(ability)}</div>
               <div className="ag-ab-name">{ability.displayName}</div>
               <p><RichText text={ability.description} /></p>
             </div>
@@ -114,16 +118,16 @@ export function AgentsPage() {
         {/* ---- right: bio & role ---- */}
         <section className="ag-right" key={`r-${agent.uuid}`}>
           <div className="ag-card brackets">
-            <div className="group-label">Biografia</div>
+            <div className="group-label">{t('agents.biography')}</div>
             <p>{agent.description}</p>
           </div>
           {agent.role && (
             <div className="ag-card brackets">
-              <div className="group-label">Função · {agent.role.displayName}</div>
+              <div className="group-label">{t('agents.role', { role: agent.role.displayName })}</div>
               <p>{agent.role.description}</p>
             </div>
           )}
-          <button className="btn ghost sm" onClick={() => setDossier(true)}>Ver dossiê completo</button>
+          <button className="btn ghost sm" onClick={() => setDossier(true)}>{t('agents.fullDossier')}</button>
         </section>
       </div>
 
@@ -137,13 +141,13 @@ export function AgentsPage() {
               setDossier(true);
             }}
           >
-            {locked ? (<><IconCheck /> Travado</>) : 'Travar'}
+            {locked ? (<><IconCheck /> {t('agents.locked')}</>) : t('agents.lock')}
           </button>
         </div>
         <div className="ag-select-row">
-          <div className="ag-roles" role="radiogroup" aria-label="Filtrar por função">
-            <button className={`ag-role-btn ${role === 'all' ? 'on' : ''}`} onClick={() => setRole('all')} title="Todas as funções">
-              <span className="all">Todos</span>
+          <div className="ag-roles" role="radiogroup" aria-label={t('agents.filterByRole')}>
+            <button className={`ag-role-btn ${role === 'all' ? 'on' : ''}`} onClick={() => setRole('all')} title={t('agents.allRoles')}>
+              <span className="all">{t('common.all')}</span>
             </button>
             {roles.map((r) => (
               <button
@@ -173,7 +177,7 @@ export function AgentsPage() {
             ))}
           </div>
           <div className="ag-roles-label label">
-            {role === 'all' ? `${agents.length} agentes` : `${visible.length} · ${roles.find((r) => r.uuid === role)?.displayName}`}
+            {role === 'all' ? t('agents.count', { count: agents.length }) : `${visible.length} · ${roles.find((r) => r.uuid === role)?.displayName}`}
           </div>
         </div>
       </section>
@@ -184,17 +188,18 @@ export function AgentsPage() {
 }
 
 function AgentDossier({ agent, onClose }: { agent: Agent; onClose: () => void }) {
+  const { t } = useTranslation();
   const abilities = sortAbilities(agent.abilities);
   const g = agent.backgroundGradientColors ?? [];
   return (
-    <Modal title={agent.displayName} eyebrow={agent.role?.displayName ?? 'Agente'} onClose={onClose} width={1080} className="dossier">
+    <Modal title={agent.displayName} eyebrow={agent.role?.displayName ?? t('agents.agent')} onClose={onClose} width={1080} className="dossier">
       <div className="dossier-layout" style={{ '--g1': hexa(g[0]), '--g3': hexa(g[2]) } as React.CSSProperties}>
         <div className="dossier-art">
           {agent.background && <img className="dossier-bg" src={agent.background} alt="" />}
           {agent.fullPortrait && <img className="dossier-portrait" src={agent.fullPortrait} alt="" />}
         </div>
         <div className="dossier-info">
-          <div className="group-label">Biografia</div>
+          <div className="group-label">{t('agents.biography')}</div>
           <p className="dossier-bio">{agent.description}</p>
           {agent.role && (
             <div className="dossier-role">
@@ -205,7 +210,7 @@ function AgentDossier({ agent, onClose }: { agent: Agent; onClose: () => void })
               </div>
             </div>
           )}
-          <div className="group-label" style={{ marginTop: 18 }}>Kit de habilidades</div>
+          <div className="group-label" style={{ marginTop: 18 }}>{t('agents.kit')}</div>
           <div className="dossier-abilities">
             {abilities.map((a) => (
               <div key={a.slot} className={`dossier-ab ${a.slot === 'Ultimate' ? 'ult' : ''}`}>
@@ -214,7 +219,7 @@ function AgentDossier({ agent, onClose }: { agent: Agent; onClose: () => void })
                   <span className="dossier-ab-key">{abilityLabel(a)}</span>
                 </div>
                 <div>
-                  <div className="label">{slotName[a.slot] ?? a.slot}</div>
+                  <div className="label">{slotName(a.slot)}</div>
                   <strong>{a.displayName}</strong>
                   <p><RichText text={a.description} /></p>
                 </div>

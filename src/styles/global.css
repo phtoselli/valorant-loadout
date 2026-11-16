@@ -742,3 +742,160 @@ select {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------------- image boxes ----------------
+   These boxes center one image with `display: grid`. An implicit `auto` track grows to the
+   image's natural size (128–512px), so large art spilled out of its square. Pinning the box to
+   a single minmax(0, 1fr) cell makes the cell exactly the box, and the image shrinks to fit. */
+.wtile-img,
+.skin-cell-img,
+.pick-img,
+.spray-slot,
+.ag-ab-icon,
+.dossier-ab-icon,
+.stats-img {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.wtile-img img,
+.skin-cell-img img,
+.pick-img img,
+.spray-slot img,
+.ag-ab-icon img,
+.dossier-ab-icon img {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ---------------- language switch status ---------------- */
+.data-sync {
+  position: fixed;
+  top: var(--topbar-h);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.data-sync::before {
+  content: '';
+  display: block;
+  width: 30%;
+  height: 100%;
+  background: var(--red);
+  animation: boot 1.1s var(--ease) infinite;
+}
+.data-error {
+  position: fixed;
+  top: calc(var(--topbar-h) + 12px);
+  left: 50%;
+  z-index: 60;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px 10px 16px;
+  max-width: calc(100vw - 32px);
+  background: rgba(10, 16, 22, 0.95);
+  border: 1px solid var(--red);
+  font-family: var(--f-ui);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--paper);
+}
+
+/* ---------------- legal footer ---------------- */
+.legal {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 28px;
+  padding: 4px 16px;
+  border-top: 1px solid var(--line);
+  background: rgba(10, 16, 22, 0.7);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.legal,
+.legal a {
+  color: var(--muted);
+}
+.legal-more {
+  flex: none;
+  font-family: var(--f-ui);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal-more:hover {
+  color: var(--paper);
+}
+.legal-full {
+  margin: 0 0 12px;
+  line-height: 1.6;
+  color: var(--paper-2);
+}
+.legal-full a {
+  color: var(--paper);
+}
+
+/* ---------------- fit-to-viewport (desktop) ----------------
+   Like the game client, desktop windows never scroll the page: the app is a fixed-height
+   column and each screen fills what the top bar and footer leave. Long lists scroll inside
+   their own panels. Small or short windows fall back to normal page scrolling. */
+@media (min-width: 981px) and (min-height: 560px) {
+  body {
+    overflow: hidden;
+  }
+  .app {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .app > .topbar,
+  .app > .legal {
+    flex: none;
+  }
+  .app > .page {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
+/* ---------------- language picker with flag ---------------- */
+.lang-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding-left: 8px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.lang-pick:hover {
+  border-color: var(--line-strong);
+}
+.lang-flag {
+  flex: none;
+  width: 21px;
+  height: 14px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+.lang-pick .lang-select {
+  border: 0;
+  height: 30px;
+  cursor: pointer;
+}
