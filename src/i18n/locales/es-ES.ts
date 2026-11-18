@@ -51,7 +51,7 @@ const esES: Dict = {
   },
   legal: {
     short: 'Proyecto de fans sin vínculo con Riot Games · VALORANT es una marca de Riot Games, Inc. · Datos vía',
-    credit: 'Creado por {{name}}',
+    credit: 'Creado por',
     more: 'Aviso legal',
     full:
       'Loadout Builder no está respaldado por Riot Games y no refleja las opiniones de Riot Games ni de nadie que participe oficialmente en la producción o gestión de las propiedades de Riot Games. Riot Games y todas las propiedades asociadas son marcas comerciales o marcas registradas de Riot Games, Inc.',
@@ -263,6 +263,7 @@ const esES: Dict = {
   },
   share: {
     button: 'Compartir',
+    buttonFor: 'Compartir {{name}}',
     copied: '¡Enlace copiado! Envíalo a quien quiera ver tu inventario.',
     copyFailed: 'No se pudo copiar el enlace.',
     loading: 'Abriendo inventario',
@@ -491,9 +492,9 @@ const esES: Dict = {
         title: 'Nombre, etiqueta y nivel',
         body: 'Edita tu nombre, etiqueta y nivel de cuenta. El marco de la tarjeta cambia según el nivel.',
       },
-      share: {
-        title: 'Comparte y mira el coste',
-        body: 'Compartir copia un enlace con todo el inventario: aspectos, variantes, niveles, colgantes, tarjeta y grafitis. Quien lo abra lo ve todo y puede guardar una copia. Al lado aparece el coste estimado en VP.',
+      inventoryCost: {
+        title: 'Inventario activo y coste',
+        body: 'Aquí aparece el inventario en uso, cuántas armas tienen aspecto y el coste estimado en VP de comprarlo todo en la tienda. Pasa el ratón por el valor para ver cómo se calcula.',
       },
       openInventories: {
         title: 'Varios inventarios',
@@ -502,6 +503,10 @@ const esES: Dict = {
       inventories: {
         title: 'Inventarios guardados',
         body: 'Crea, duplica, renombra y cambia de inventario. Exporta a JSON para guardarlos o compartirlos, e importa archivos de otros jugadores. Todo se guarda en este navegador.',
+      },
+      share: {
+        title: 'Compartir por enlace',
+        body: 'Este icono copia un enlace con todo el inventario: aspectos, variantes, niveles, colgantes, tarjeta y grafitis. Cada inventario de la lista tiene el suyo. Quien abra el enlace lo ve todo y puede guardar una copia.',
       },
       language: {
         title: 'Idioma',

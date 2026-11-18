@@ -51,7 +51,7 @@ const enUS: Dict = {
   },
   legal: {
     short: 'Fan project not affiliated with Riot Games · VALORANT is a trademark of Riot Games, Inc. · Data via',
-    credit: 'Created by {{name}}',
+    credit: 'Created by',
     more: 'Legal notice',
     full:
       'Loadout Builder isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
@@ -263,6 +263,7 @@ const enUS: Dict = {
   },
   share: {
     button: 'Share',
+    buttonFor: 'Share {{name}}',
     copied: 'Link copied! Send it to anyone who wants to see your inventory.',
     copyFailed: 'Could not copy the link.',
     loading: 'Opening inventory',
@@ -491,9 +492,9 @@ const enUS: Dict = {
         title: 'Name, tag and level',
         body: 'Edit your name, tag and account level. The card border changes with the level.',
       },
-      share: {
-        title: 'Share it and see the cost',
-        body: 'Share copies a link with the whole inventory: skins, variants, levels, buddies, card and sprays. Whoever opens it sees everything and can save a copy. Next to it you see the estimated VP cost.',
+      inventoryCost: {
+        title: 'Active inventory and cost',
+        body: 'This shows the inventory in use, how many weapons have a skin and the estimated VP cost of buying everything in the store. Hover the value to see how it is calculated.',
       },
       openInventories: {
         title: 'Multiple inventories',
@@ -502,6 +503,10 @@ const enUS: Dict = {
       inventories: {
         title: 'Saved inventories',
         body: 'Create, duplicate, rename and switch inventories. Export to JSON to keep or share them, and import files from other players. Everything is saved in this browser.',
+      },
+      share: {
+        title: 'Share by link',
+        body: 'This icon copies a link with the whole inventory: skins, variants, levels, buddies, card and sprays. Every inventory in the list has its own. Whoever opens the link sees everything and can save a copy.',
       },
       language: {
         title: 'Language',

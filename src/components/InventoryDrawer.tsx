@@ -2,14 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { locale } from '../i18n';
+import { encodeShare, shareUrl } from '../lib/share';
 import { useCatalog } from '../store/CatalogContext';
+import { copyText } from '../store/crosshairs';
 import {
   DEFAULT_CARD, MAX_IMPORT_BYTES, MAX_LOADOUTS, downloadJson, exportPayload, parseImport, slugify, useLoadouts,
   type Loadout,
 } from '../store/loadouts';
 import {
-  IconCheck, IconClose, IconCopy, IconDownload, IconEdit, IconPlus, IconTrash, IconUpload,
+  IconCheck, IconClose, IconCopy, IconDownload, IconEdit, IconPlus, IconShare, IconTrash, IconUpload,
 } from './Icons';
+import { tourAttr } from '../tour/steps';
 import { useToast } from './Toast';
 
 const fmtDate = (ts: number) =>
@@ -96,8 +99,10 @@ export function InventoryDrawer({ onClose }: { onClose: () => void }) {
 function LoadoutRow({ loadout, active, onPicked }: { loadout: Loadout; active: boolean; onPicked: () => void }) {
   const { t } = useTranslation();
   const { dispatch } = useLoadouts();
-  const { cardById } = useCatalog();
+  const catalog = useCatalog();
+  const { cardById } = catalog;
   const toast = useToast();
+  const [shareData, setShareData] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(loadout.name);
   const [confirmDel, setConfirmDel] = useState(false);
@@ -109,6 +114,25 @@ function LoadoutRow({ loadout, active, onPicked }: { loadout: Loadout; active: b
     const t = setTimeout(() => setConfirmDel(false), 3000);
     return () => clearTimeout(t);
   }, [confirmDel]);
+
+  // Encode ahead of time: the click handler then only copies, so it stays inside the
+  // browser's "user gesture" window that clipboard access requires (Safari is strict).
+  useEffect(() => {
+    let alive = true;
+    setShareData(null);
+    encodeShare(loadout, catalog)
+      .then((d) => alive && setShareData(d))
+      .catch(() => alive && setShareData(null));
+    return () => {
+      alive = false;
+    };
+  }, [loadout, catalog]);
+
+  const share = async () => {
+    if (!shareData) return;
+    const ok = await copyText(shareUrl(shareData));
+    toast(ok ? t('share.copied') : t('share.copyFailed'), !ok);
+  };
 
   const commit = () => {
     dispatch({ type: 'rename', id: loadout.id, name: name.trim() });
@@ -173,6 +197,16 @@ function LoadoutRow({ loadout, active, onPicked }: { loadout: Loadout; active: b
         ) : (
           <button className="icon-btn" onClick={startEditing} title={t('inventory.rename')}><IconEdit /></button>
         )}
+        <button
+          className="icon-btn"
+          onClick={share}
+          disabled={!shareData}
+          title={t('share.button')}
+          aria-label={t('share.buttonFor', { name: loadout.name })}
+          {...(active ? tourAttr('share-button') : {})}
+        >
+          <IconShare />
+        </button>
         <button className="icon-btn" onClick={() => dispatch({ type: 'duplicate', id: loadout.id })} title={t('inventory.duplicate')}>
           <IconCopy />
         </button>

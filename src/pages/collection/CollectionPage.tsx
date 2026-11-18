@@ -1,16 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { Weapon } from '../../api/types';
-import { IconInfo, IconShare } from '../../components/Icons';
-import { useToast } from '../../components/Toast';
+import { IconInfo } from '../../components/Icons';
 import { locale } from '../../i18n';
 import { categoryLabel, COLLECTION_COLUMNS, categoryOf, weaponsByCategory } from '../../lib/catalog';
 import { resolveSlot } from '../../lib/equipped';
 import { loadoutPrice } from '../../lib/price';
-import { encodeShare, shareUrl } from '../../lib/share';
 import { useCatalog } from '../../store/CatalogContext';
-import { copyText } from '../../store/crosshairs';
 import { useLoadouts, type Loadout, type WeaponSlot } from '../../store/loadouts';
 import { IdentityPanel } from './IdentityPanel';
 import { TOUR_WEAPON, tourAttr } from '../../tour/steps';
@@ -19,30 +16,9 @@ import { WeaponStatsModal } from './WeaponStatsModal';
 export function CollectionPage() {
   const { t } = useTranslation();
   const catalog = useCatalog();
-  const toast = useToast();
   const { active } = useLoadouts();
   const [statsFor, setStatsFor] = useState<Weapon | null>(null);
-  const [shareData, setShareData] = useState<string | null>(null);
   const custom = Object.keys(active.weapons).length;
-
-  // Encode ahead of time: the click handler then only copies, so it stays inside the
-  // browser's "user gesture" window that clipboard access requires (Safari is strict).
-  useEffect(() => {
-    let alive = true;
-    setShareData(null);
-    encodeShare(active, catalog)
-      .then((d) => alive && setShareData(d))
-      .catch(() => alive && setShareData(null));
-    return () => {
-      alive = false;
-    };
-  }, [active, catalog]);
-
-  const share = async () => {
-    if (!shareData) return;
-    const ok = await copyText(shareUrl(shareData));
-    toast(ok ? t('share.copied') : t('share.copyFailed'), !ok);
-  };
 
   return (
     <main className="page collection">
@@ -52,10 +28,7 @@ export function CollectionPage() {
           <h1 className="display coll-title">{t('collection.title')}</h1>
         </div>
         <div className="coll-actions">
-          <button className="btn sm share-btn" onClick={share} disabled={!shareData} {...tourAttr('share-button')}>
-            <IconShare /> {t('share.button')}
-          </button>
-          <div className="coll-meta">
+          <div className="coll-meta" {...tourAttr('coll-meta')}>
             <span className="label">{t('collection.inventory')}</span>
             <strong>{active.name}</strong>
             <span className="label">

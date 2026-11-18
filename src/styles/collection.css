@@ -582,17 +582,13 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
-/* ---------------- header actions: share + VP estimate ---------------- */
+/* ---------------- header: active inventory + VP estimate ---------------- */
 .coll-actions {
   display: flex;
   align-items: flex-end;
   gap: 14px;
   flex-wrap: wrap;
   justify-content: flex-end;
-}
-.coll-actions .btn svg {
-  width: 16px;
-  height: 16px;
 }
 .coll-tag {
   margin-left: 4px;

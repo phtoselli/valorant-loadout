@@ -9,8 +9,9 @@
  *  4. Bump TOUR_VERSION: returning players see the help popover once more, flagged as "new".
  */
 
-/** v1: launch. v2: Settings → crosshair arsenal and builder. v3: Maps tab. v4: share link + VP cost. */
-export const TOUR_VERSION = 4;
+/** v1: launch. v2: Settings → crosshair arsenal and builder. v3: Maps tab. v4: share link + VP cost.
+ *  v5: share moved into the inventory list (one icon per inventory); VP cost has its own step. */
+export const TOUR_VERSION = 5;
 
 /** Weapon used by the weapon-screen steps (Vandal: many skins, variants and levels). */
 export const TOUR_WEAPON = '9c82e19d-4575-0200-1a81-3eacf00cf872';
@@ -56,10 +57,11 @@ export const TOUR_STEPS: TourStep[] = [
   { id: 'openCards', route: '/', target: 'id-card', placement: 'left', interact: true },
   { id: 'cardFilters', route: '/', target: 'card-filters', placement: 'bottom', openedBy: 'id-card' },
   { id: 'profile', route: '/', target: 'id-name', placement: 'left' },
-  // v4: share link + VP estimate
-  { id: 'share', route: '/', target: 'share-button', placement: 'bottom' },
+  { id: 'inventoryCost', route: '/', target: 'coll-meta', placement: 'bottom' },
   { id: 'openInventories', route: '/', target: 'inventories', placement: 'bottom', interact: true },
   { id: 'inventories', route: '/', target: 'drawer', placement: 'left', openedBy: 'inventories' },
+  // the active inventory's share icon, next to Rename
+  { id: 'share', route: '/', target: 'share-button', placement: 'left', openedBy: 'inventories' },
   { id: 'language', route: '/', target: 'language', placement: 'bottom' },
   { id: 'openAgents', route: '/', target: 'nav-agents', placement: 'bottom', interact: true },
   { id: 'roles', route: '/agentes', target: 'role-filter', placement: 'right' },

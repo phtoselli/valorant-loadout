@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Modal } from './Modal';
 
 const CREATOR = 'Pedro Toselli';
+const CREATOR_URL = 'https://links.pedrotoselli.com';
 
 /**
  * One-line footer so the desktop layout still fits the viewport; the full fan-content notice
@@ -18,7 +19,10 @@ export function LegalFooter() {
         <a href="https://valorant-api.com" target="_blank" rel="noreferrer">valorant-api.com</a>
       </span>
       <button className="legal-more" onClick={() => setOpen(true)}>{t('legal.more')}</button>
-      <span className="legal-credit">{t('legal.credit', { name: CREATOR })}</span>
+      <span className="legal-credit">
+        {t('legal.credit')}{' '}
+        <a href={CREATOR_URL} target="_blank" rel="noopener noreferrer">{CREATOR}</a>
+      </span>
       {open && (
         <Modal title={t('legal.more')} eyebrow="Loadout Builder" onClose={() => setOpen(false)} width={620}>
           <p className="legal-full">{t('legal.full')}</p>

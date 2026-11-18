@@ -431,6 +431,11 @@ select {
   color: var(--paper-2);
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  pointer-events: none;
+}
 .icon-btn:hover {
   border-color: var(--line-strong);
   color: var(--paper);
@@ -911,6 +916,16 @@ select {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--paper-2);
+}
+.legal .legal-credit a {
+  color: var(--paper);
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-underline-offset: 3px;
+}
+.legal .legal-credit a:hover,
+.legal .legal-credit a:focus-visible {
+  color: var(--red);
 }
 @media (max-width: 760px) {
   .legal {

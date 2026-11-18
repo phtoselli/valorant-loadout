@@ -54,7 +54,7 @@ const ptBR = {
   },
   legal: {
     short: 'Projeto de fã sem vínculo com a Riot Games · VALORANT é marca da Riot Games, Inc. · Dados via',
-    credit: 'Criado por {{name}}',
+    credit: 'Criado por',
     more: 'Aviso legal',
     full:
       'Loadout Builder não é endossado pela Riot Games e não reflete as opiniões da Riot Games ou de qualquer pessoa oficialmente envolvida na produção ou gestão das propriedades da Riot Games. Riot Games e todas as propriedades associadas são marcas comerciais ou marcas registradas da Riot Games, Inc.',
@@ -266,6 +266,7 @@ const ptBR = {
   },
   share: {
     button: 'Compartilhar',
+    buttonFor: 'Compartilhar {{name}}',
     copied: 'Link copiado! Envie para quem quiser ver seu inventário.',
     copyFailed: 'Não foi possível copiar o link.',
     loading: 'Abrindo inventário',
@@ -494,9 +495,9 @@ const ptBR = {
         title: 'Nome, tag e nível',
         body: 'Edite o nome, a tag e o nível da conta. A moldura do card muda conforme o nível.',
       },
-      share: {
-        title: 'Compartilhe e veja o custo',
-        body: 'O botão Compartilhar copia um link com o inventário inteiro: skins, variantes, níveis, chaveiros, card e sprays. Quem abrir vê tudo e pode salvar uma cópia. Ao lado aparece o custo estimado em VP.',
+      inventoryCost: {
+        title: 'Inventário ativo e custo',
+        body: 'Aqui aparece o inventário em uso, quantas armas têm skin e o custo estimado em VP para montar tudo na loja. Passe o mouse no valor para ver como ele é calculado.',
       },
       openInventories: {
         title: 'Vários inventários',
@@ -505,6 +506,10 @@ const ptBR = {
       inventories: {
         title: 'Inventários salvos',
         body: 'Crie, duplique, renomeie e alterne entre inventários. Exporte em JSON para guardar ou compartilhar, e importe arquivos de outras pessoas. Tudo fica salvo neste navegador.',
+      },
+      share: {
+        title: 'Compartilhar por link',
+        body: 'Este ícone copia um link com o inventário inteiro: skins, variantes, níveis, chaveiros, card e sprays. Cada inventário da lista tem o seu. Quem abrir o link vê tudo e pode salvar uma cópia.',
       },
       language: {
         title: 'Idioma',
