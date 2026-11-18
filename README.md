@@ -29,7 +29,7 @@ npm run build    # gera dist/ estático (base relativa, funciona em qualquer hos
 
 ## Deploy na Cloudflare Pages (plano gratuito)
 
-Em produção: **https://valorant-loadout.pages.dev**
+Em produção: **https://valorantloadout.pedrotoselli.com** (domínio personalizado do projeto Pages; `valorant-loadout.pages.dev` continua respondendo).
 
 O projeto é publicado pelo Cloudflare Pages, conectado a este repositório no GitHub. **Cada push na `main` gera um build (`npm run build`) e publica a pasta `dist/` automaticamente.** Branches e pull requests ganham um link de prévia próprio. Arquivos estáticos não têm limite de acessos nem de banda no plano gratuito. A configuração fica em `wrangler.jsonc` (`pages_build_output_dir`), e a versão do Node em `.nvmrc`.
 
