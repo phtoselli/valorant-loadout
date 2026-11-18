@@ -48,7 +48,7 @@ export function InventoryDrawer({ onClose }: { onClose: () => void }) {
 
   return createPortal(
     <div className="drawer-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside className="drawer" role="dialog" aria-label={t('inventory.title')}>
+      <aside className="drawer" role="dialog" aria-label={t('inventory.title')} data-tour="drawer">
         <div className="drawer-head">
           <div>
             <div className="eyebrow">{t('inventory.savedHere')}</div>

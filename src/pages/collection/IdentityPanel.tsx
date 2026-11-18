@@ -6,6 +6,7 @@ import { CARD_CATEGORIES, categoryOfCard, useCardSources, type CardCategory } fr
 import { borderForLevel } from '../../lib/catalog';
 import { useCatalog } from '../../store/CatalogContext';
 import { DEFAULT_CARD, SPRAY_SLOTS, useLoadouts } from '../../store/loadouts';
+import { tourAttr } from '../../tour/steps';
 
 type Open = null | 'card' | 'title' | 'profile' | { spray: number };
 
@@ -32,17 +33,17 @@ export function IdentityPanel() {
   const title = p.titleId ? titleById.get(p.titleId) : null;
 
   return (
-    <aside className="identity">
+    <aside className="identity" {...tourAttr('identity')}>
       <div className="group-label">{t('identity.title')}</div>
 
-      <button className="id-card" onClick={() => setOpen('card')} title={t('identity.changeCard')}>
+      <button className="id-card" {...tourAttr('id-card')} onClick={() => setOpen('card')} title={t('identity.changeCard')}>
         {card && <img src={card.largeArt} alt={card.displayName} />}
         <span className="id-card-shade" />
         <span className="id-card-level"><LevelBadge level={p.level} /></span>
         <span className="id-edit-hint">{t('identity.changeCard')}</span>
       </button>
 
-      <button className="id-line id-name" onClick={() => setOpen('profile')} title={t('identity.editProfile')}>
+      <button className="id-line id-name" {...tourAttr('id-name')} onClick={() => setOpen('profile')} title={t('identity.editProfile')}>
         <span className="label">{t('identity.nameLevel')}</span>
         <span className="id-value">
           {p.name}
@@ -113,7 +114,7 @@ function CardModal({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal title={t('identity.cardsTitle')} eyebrow={t('identity.title')} onClose={onClose} width={1100}>
-      <div className="card-cats" role="radiogroup" aria-label={t('identity.filterBySource')}>
+      <div className="card-cats" {...tourAttr('card-filters')} role="radiogroup" aria-label={t('identity.filterBySource')}>
         <button role="radio" aria-checked={cat === 'all'} className={`chip ${cat === 'all' ? 'on' : ''}`} onClick={() => pickCategory('all')}>
           {t('common.all')} <span className="chip-count">{cards.length}</span>
         </button>

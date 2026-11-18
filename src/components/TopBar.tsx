@@ -8,6 +8,8 @@ import { DEFAULT_CARD, useLoadouts } from '../store/loadouts';
 import { Flag } from './Flags';
 import { BrandGlyph, IconLayers } from './Icons';
 import { InventoryDrawer } from './InventoryDrawer';
+import { HelpButton } from '../tour/HelpButton';
+import { tourAttr } from '../tour/steps';
 
 export function TopBar({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
   const { t } = useTranslation();
@@ -31,18 +33,22 @@ export function TopBar({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => vo
           <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>
             {t('nav.collection')}
           </NavLink>
-          <NavLink to="/agentes" className={({ isActive }) => (isActive ? 'active' : '')}>
+          <NavLink to="/agentes" className={({ isActive }) => (isActive ? 'active' : '')} {...tourAttr('nav-agents')}>
             {t('nav.agents')}
+          </NavLink>
+          <NavLink to="/configuracoes" className={({ isActive }) => (isActive ? 'active' : '')} {...tourAttr('nav-settings')}>
+            {t('nav.settings')}
           </NavLink>
         </nav>
 
         <div className="topbar-right">
-          <button className="inv-trigger" onClick={() => setOpen(true)} title={t('nav.savedInventories')}>
+          <HelpButton />
+          <button className="inv-trigger" onClick={() => setOpen(true)} title={t('nav.savedInventories')} {...tourAttr('inventories')}>
             <IconLayers className="ico" />
             <span className="name">{active.name}</span>
             <span className="count">{state.loadouts.length}</span>
           </button>
-          <label className="lang-pick" title={t(`lang.${lang}`)}>
+          <label className="lang-pick" title={t(`lang.${lang}`)} {...tourAttr('language')}>
             <Flag lang={lang} className="lang-flag" />
             <select
               className="lang-select"

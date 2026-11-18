@@ -14,6 +14,7 @@ import { resolveSlot } from '../../lib/equipped';
 import { useCatalog } from '../../store/CatalogContext';
 import { useLoadouts, type WeaponSlot } from '../../store/loadouts';
 import { WeaponStatsModal } from './WeaponStatsModal';
+import { tourAttr } from '../../tour/steps';
 
 export function WeaponPage() {
   const { weaponId } = useParams();
@@ -95,13 +96,13 @@ function WeaponScreen({ weapon }: { weapon: Weapon }) {
 
       <div className="wscreen-body">
         {/* ---------- left: skins / buddies ---------- */}
-        <section className="wpanel wlist">
+        <section className="wpanel wlist" {...tourAttr('skin-list')}>
           <div className="wtabs" role="tablist">
             <button role="tab" aria-selected={tab === 'skins'} className={tab === 'skins' ? 'on' : ''} onClick={() => setTab('skins')}>
               {t('weapon.skins')} <span>{weapon.skins.filter(isPickableSkin).length}</span>
             </button>
             {!isMelee && (
-              <button role="tab" aria-selected={tab === 'buddies'} className={tab === 'buddies' ? 'on' : ''} onClick={() => setTab('buddies')}>
+              <button role="tab" aria-selected={tab === 'buddies'} className={tab === 'buddies' ? 'on' : ''} onClick={() => setTab('buddies')} {...tourAttr('buddies-tab')}>
                 {t('weapon.buddies')}
               </button>
             )}
@@ -147,7 +148,7 @@ function WeaponScreen({ weapon }: { weapon: Weapon }) {
         </section>
 
         {/* ---------- right: variants / levels / equip ---------- */}
-        <section className="wpanel wside">
+        <section className="wpanel wside" {...tourAttr('weapon-side')}>
           {r.skin.chromas.length > 1 && (
             <div className="wside-block">
               <div className="group-label">{t('weapon.variants')}</div>
@@ -207,7 +208,7 @@ function WeaponScreen({ weapon }: { weapon: Weapon }) {
           )}
 
           <div className="wside-actions">
-            <button className="btn equip" onClick={equip} disabled={isEquipped}>
+            <button className="btn equip" onClick={equip} disabled={isEquipped} {...tourAttr('equip')}>
               {isEquipped ? (<><IconCheck /> {t('weapon.equipped')}</>) : t('weapon.equip')}
             </button>
             <button className="btn ghost sm" onClick={reset} title={t('weapon.resetHint')}>

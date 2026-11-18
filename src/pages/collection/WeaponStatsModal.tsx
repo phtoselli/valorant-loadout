@@ -70,6 +70,7 @@ export function WeaponStatsModal({ weapon, onClose }: { weapon: Weapon; onClose:
       onClose={onClose}
       width={1040}
       className="stats-modal"
+      tour="stats-modal"
     >
       <div className="stats-layout">
         <div className="stats-hero">

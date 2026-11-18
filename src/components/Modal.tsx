@@ -11,9 +11,11 @@ interface Props {
   footer?: ReactNode;
   width?: number;
   className?: string;
+  /** `data-tour` name, when the guided tour points at this modal */
+  tour?: string;
 }
 
-export function Modal({ title, eyebrow, onClose, children, footer, width, className }: Props) {
+export function Modal({ title, eyebrow, onClose, children, footer, width, className, tour }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
   // read the latest onClose through a ref so the mount effect (focus, scroll lock) runs once,
@@ -43,6 +45,7 @@ export function Modal({ title, eyebrow, onClose, children, footer, width, classN
         role="dialog"
         aria-modal="true"
         className={`modal ${className ?? ''}`}
+        data-tour={tour}
         style={width ? ({ '--modal-w': `${width}px` } as React.CSSProperties) : undefined}
       >
         <div className="modal-head">

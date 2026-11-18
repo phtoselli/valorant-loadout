@@ -8,6 +8,7 @@ import { resolveSlot } from '../../lib/equipped';
 import { useCatalog } from '../../store/CatalogContext';
 import { useLoadouts } from '../../store/loadouts';
 import { IdentityPanel } from './IdentityPanel';
+import { TOUR_WEAPON, tourAttr } from '../../tour/steps';
 import { WeaponStatsModal } from './WeaponStatsModal';
 
 export function CollectionPage() {
@@ -32,7 +33,7 @@ export function CollectionPage() {
       </div>
 
       <div className="coll-layout">
-        <section className="loadout-grid" aria-label={t('collection.weapons')}>
+        <section className="loadout-grid" aria-label={t('collection.weapons')} {...tourAttr('loadout-grid')}>
           {COLLECTION_COLUMNS.map((cats, ci) => (
             <div className="loadout-col" key={ci}>
               {cats.map((cat) => {
@@ -66,10 +67,11 @@ function WeaponTile({ weapon, onStats }: { weapon: Weapon; onStats: () => void }
   const slot = active.weapons[weapon.uuid];
   const r = resolveSlot(weapon, slot, buddyById);
   const isDefault = !slot || slot.skinId === weapon.defaultSkinUuid;
+  const tourWeapon = weapon.uuid === TOUR_WEAPON;
 
   return (
     <div className={`wtile ${isDefault ? '' : 'skinned'}`} data-cat={categoryOf(weapon)}>
-      <Link to={`/arma/${weapon.uuid}`} className="wtile-link" aria-label={`${weapon.displayName}: ${r.skin.displayName}`}>
+      <Link to={`/arma/${weapon.uuid}`} className="wtile-link" data-tour={tourWeapon ? 'weapon-tile' : undefined} aria-label={`${weapon.displayName}: ${r.skin.displayName}`}>
         <span className="wtile-img">
           <img src={r.render} alt="" loading="lazy" decoding="async" />
         </span>
@@ -82,7 +84,7 @@ function WeaponTile({ weapon, onStats }: { weapon: Weapon; onStats: () => void }
         )}
       </Link>
       {weapon.weaponStats && (
-        <button className="wtile-info" onClick={onStats} title={t('collection.weaponInfo')} aria-label={t('collection.weaponInfoFor', { name: weapon.displayName })}>
+        <button className="wtile-info" onClick={onStats} data-tour={tourWeapon ? 'weapon-info' : undefined} title={t('collection.weaponInfo')} aria-label={t('collection.weaponInfoFor', { name: weapon.displayName })}>
           <IconInfo />
         </button>
       )}

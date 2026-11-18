@@ -1,0 +1,271 @@
+/* =========================================================================
+   Help button + first-visit popover + guided tour overlay
+   ========================================================================= */
+
+/* ---------------- help button ---------------- */
+.help {
+  position: relative;
+  display: flex;
+}
+.help-btn {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: rgba(236, 232, 225, 0.04);
+  color: var(--paper-2);
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.help-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.help-btn:hover,
+.help-btn:focus-visible {
+  color: var(--paper);
+  border-color: var(--line-strong);
+  background: rgba(236, 232, 225, 0.1);
+}
+
+/* ---------------- popover ---------------- */
+.help-pop {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  z-index: 90;
+  width: 300px;
+  max-width: calc(100vw - 32px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px 16px 14px;
+  background: var(--panel-solid);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  animation: helpIn 0.2s var(--ease);
+  overflow: hidden;
+}
+/* small arrow pointing at the button */
+.help-pop::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  background: var(--panel-solid);
+  border-left: 1px solid var(--line-strong);
+  border-top: 1px solid var(--line-strong);
+  transform: rotate(45deg);
+}
+@keyframes helpIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}
+.help-pop.is-auto {
+  border-color: var(--red);
+}
+.help-pop.is-auto::before {
+  border-color: var(--red);
+}
+.help-new {
+  font-family: var(--f-ui);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.help-title {
+  font-family: var(--f-ui);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.help-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--paper-2);
+}
+.help-pop .btn {
+  margin-top: 4px;
+}
+/* 5-second countdown line on the first-visit popover */
+.help-timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--red);
+  transform-origin: left;
+  animation: helpTimer 5s linear forwards;
+}
+@keyframes helpTimer {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------------- tour overlay ---------------- */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+}
+/* panels that swallow every click/tap/wheel outside the allowed area */
+.tour-block {
+  position: fixed;
+  pointer-events: auto;
+  background: transparent;
+}
+.tour-dim {
+  background: rgba(5, 8, 12, 0.72);
+}
+/* the highlight: dims everything around it with a giant shadow */
+.tour-spot {
+  position: fixed;
+  pointer-events: none;
+  box-shadow: 0 0 0 200vmax rgba(5, 8, 12, 0.72);
+  outline: 2px solid var(--paper);
+  outline-offset: 0;
+  transition: top 0.25s var(--ease), left 0.25s var(--ease), width 0.25s var(--ease), height 0.25s var(--ease);
+}
+.tour-spot.is-action {
+  outline-color: var(--red);
+  animation: tourPulse 1.4s ease-in-out infinite;
+}
+@keyframes tourPulse {
+  50% {
+    outline-offset: 4px;
+  }
+}
+
+/* ---------------- step card ---------------- */
+.tour-card {
+  position: fixed;
+  pointer-events: auto;
+  width: min(360px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 18px 16px;
+  background: var(--panel-solid);
+  border: 1px solid var(--line-strong);
+  border-top: 3px solid var(--red);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  outline: none;
+  animation: tourIn 0.22s var(--ease);
+}
+@keyframes tourIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.tour-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tour-bar {
+  flex: 1;
+  height: 2px;
+  background: var(--line);
+}
+.tour-bar i {
+  display: block;
+  height: 100%;
+  background: var(--red);
+  transition: width 0.25s var(--ease);
+}
+.tour-title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.tour-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--paper-2);
+}
+.tour-hint {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--f-ui);
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: var(--paper);
+}
+.tour-pulse {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--red);
+  transform: rotate(45deg);
+  animation: tourDot 1.2s ease-in-out infinite;
+}
+@keyframes tourDot {
+  50% {
+    opacity: 0.3;
+  }
+}
+.tour-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.tour-actions .tour-end {
+  margin-right: auto;
+  order: -1;
+}
+.tour-actions .btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---------------- app adjustments while the tour runs ---------------- */
+/* the (i) button is hover-only; keep it visible while the tour points at it */
+body.tour-on [data-tour='weapon-info'] {
+  opacity: 1;
+}
+/* when the tour asks to open a weapon, the (i) on top of that tile must not steal the click */
+body[data-tour-step='openWeapon'] [data-tour='weapon-info'] {
+  visibility: hidden;
+}
+
+@media (max-width: 640px) {
+  .tour-card {
+    width: calc(100vw - 24px);
+  }
+  .tour-actions .btn {
+    padding: 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-spot,
+  .tour-spot.is-action,
+  .tour-pulse,
+  .help-pop,
+  .tour-card {
+    animation: none;
+    transition: none;
+  }
+}

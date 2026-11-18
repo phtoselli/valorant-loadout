@@ -35,6 +35,14 @@ npm run cf:deploy       # publicação manual (opcional; o normal é só dar pus
 ```
 
 `public/_headers` define o cache permanente de `/assets/*` e os cabeçalhos de segurança (CSP, `X-Frame-Options` etc.). A CSP libera apenas `valorant-api.com`, `media.valorant-api.com`, `valorant.dyn.riotcdn.net` (vídeos das skins) e o Google Fonts. Se a API passar a usar outro domínio, ele precisa ser adicionado lá.
+## Tour guiado
+
+O botão **?** no topo inicia um tour interativo por todas as funcionalidades. Na primeira visita, um aviso explica o botão e fecha sozinho em 5 segundos. O tour nunca abre sozinho.
+
+Enquanto o tour roda, o resto da página fica bloqueado. Só o elemento destacado aceita clique, e só quando o passo pede. Fazer o que o passo pede avança para o próximo. O tour sempre oferece Voltar, Próximo e Encerrar, e também funciona pelo teclado: setas para navegar e Esc para sair.
+
+**Toda funcionalidade nova precisa entrar no tour.** O passo a passo para isso está no topo de `src/tour/steps.ts` e no `CLAUDE.md`.
+
 ## Segurança e privacidade
 
 - **Site 100% estático:** não tem servidor, login nem segredos. Não existe nada do lado do servidor para atacar, e ninguém consegue gerar custo na conta da Cloudflare.

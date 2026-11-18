@@ -9,8 +9,10 @@ import { TopBar } from './components/TopBar';
 import { AgentsPage } from './pages/agents/AgentsPage';
 import { CollectionPage } from './pages/collection/CollectionPage';
 import { WeaponPage } from './pages/collection/WeaponPage';
+import { SettingsPage } from './pages/settings/SettingsPage';
 import { CatalogProvider } from './store/CatalogContext';
 import { LoadoutProvider } from './store/loadouts';
+import { TourProvider } from './tour/TourProvider';
 import i18n, { readLang, saveLang } from './i18n';
 
 export default function App() {
@@ -55,6 +57,7 @@ export default function App() {
       <LoadoutProvider>
         <CatalogProvider data={catalog.data}>
           <HashRouter>
+            <TourProvider>
             <div className="app">
               <div className="vignette" />
               <TopBar lang={lang} setLang={setLang} />
@@ -71,11 +74,13 @@ export default function App() {
                   <Route path="/arma/:weaponId" element={<WeaponPage />} />
                   <Route path="/agentes" element={<AgentsPage />} />
                   <Route path="/agentes/:agentId" element={<AgentsPage />} />
+                  <Route path="/configuracoes" element={<SettingsPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </ErrorBoundary>
               <LegalFooter />
             </div>
+            </TourProvider>
           </HashRouter>
         </CatalogProvider>
       </LoadoutProvider>

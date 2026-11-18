@@ -8,6 +8,7 @@ import { RichText } from '../../components/RichText';
 import { ABILITY_KEY, hexa, sortAbilities } from '../../lib/catalog';
 import i18n from '../../i18n';
 import { useCatalog } from '../../store/CatalogContext';
+import { tourAttr } from '../../tour/steps';
 
 const abilityLabel = (a: Ability) => (a.slot === 'Passive' ? i18n.t('agents.passive') : ABILITY_KEY[a.slot] ?? '');
 const SLOT_KEY: Record<string, string> = {
@@ -69,7 +70,7 @@ export function AgentsPage() {
 
       <div className="ag-stage">
         {/* ---- left: name, role, ability keys ---- */}
-        <section className="ag-left" key={`l-${agent.uuid}`}>
+        <section className="ag-left" key={`l-${agent.uuid}`} {...tourAttr('abilities')}>
           <div className="eyebrow">{t('agents.selectAgent')}</div>
           <h1 className="display ag-name">{agent.displayName}</h1>
           {agent.role && (
@@ -145,7 +146,7 @@ export function AgentsPage() {
           </button>
         </div>
         <div className="ag-select-row">
-          <div className="ag-roles" role="radiogroup" aria-label={t('agents.filterByRole')}>
+          <div className="ag-roles" {...tourAttr('role-filter')} role="radiogroup" aria-label={t('agents.filterByRole')}>
             <button className={`ag-role-btn ${role === 'all' ? 'on' : ''}`} onClick={() => setRole('all')} title={t('agents.allRoles')}>
               <span className="all">{t('common.all')}</span>
             </button>
@@ -161,7 +162,7 @@ export function AgentsPage() {
               </button>
             ))}
           </div>
-          <div className="ag-grid">
+          <div className="ag-grid" {...tourAttr('agent-grid')}>
             {visible.map((a) => (
               <button
                 key={a.uuid}
