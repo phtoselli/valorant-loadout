@@ -8,9 +8,9 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "cf:preview": "npm run build && wrangler pages dev --port 8787",
-    "cf:deploy": "npm run build && wrangler pages deploy",
-    "cf:dev": "wrangler pages dev --port 8787"
+    "cf:preview": "npm run build && wrangler dev --port 8787",
+    "cf:deploy": "npm run build && wrangler deploy",
+    "cf:dev": "wrangler dev --port 8787"
   },
   "dependencies": {
     "@fontsource/anton": "5.3.0",
