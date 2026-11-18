@@ -131,6 +131,38 @@ export interface PlayerCard {
   assetPath: string;
 }
 
+export interface MapCallout {
+  regionName: string;
+  /** e.g. "ECalloutSuperRegion::A" | "::Mid" | "::AttackerSide" */
+  superRegion: string;
+  superRegionName: string;
+  location: { x: number; y: number; z: number };
+}
+
+export interface GameMap {
+  uuid: string;
+  displayName: string;
+  narrativeDescription: string | null;
+  /** "A/B Sites", "A/B/C Sites"… (localized); null outside standard maps */
+  tacticalDescription: string | null;
+  coordinates: string | null;
+  /** minimap */
+  displayIcon: string | null;
+  listViewIcon: string | null;
+  listViewIconTall: string | null;
+  splash: string | null;
+  stylizedBackgroundImage: string | null;
+  premierBackgroundImage: string | null;
+  /** "/Game/Maps/<Codename>/<Level>" */
+  mapUrl: string;
+  /** world → minimap transform: x = loc.y * xMultiplier + xScalarToAdd, y = loc.x * yMultiplier + yScalarToAdd */
+  xMultiplier: number;
+  yMultiplier: number;
+  xScalarToAdd: number;
+  yScalarToAdd: number;
+  callouts: MapCallout[] | null;
+}
+
 export interface ContractReward {
   type: string;
   uuid: string;

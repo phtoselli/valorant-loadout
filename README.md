@@ -9,7 +9,11 @@ Os dados vêm da API pública [valorant-api.com](https://valorant-api.com) e as 
 - **Tela da arma:** lista de skins com busca e filtro por edição (Select, Deluxe, Premium, Exclusive, Ultra), variantes (chromas), níveis com vídeo de prévia, chaveiros e botão **Equipar**.
 - **Info da arma** (modal): preço, dano por distância (cabeça/corpo/pernas), disparos para abater com e sem escudo, cadência, velocidade de corrida, tempo de equipar e recarga, pente, penetração e disparo alternativo (ADS, rajada, explosão aérea).
 - **Agentes:** tela no estilo da seleção de agente, com grade de ícones, filtro por função, nome, função, kit de habilidades (C/Q/E/X/passiva) e botão **Travar**, que abre o dossiê completo.
+- **Mapas:** mesmo layout da tela de agentes, com filtro por modo (padrão, mata-mata, duelo, outros), bombsites, coordenadas, codinome interno e mecânicas de cada mapa. O minimapa é interativo: os callouts aparecem posicionados e coloridos por região, ligados à lista ao lado.
+- **Configurações → Mira:** arsenal de miras (clique para copiar o código), criador com prévia ao vivo, importação de códigos e miras salvas no navegador.
 - **Vários inventários:** criar, duplicar, renomear, excluir e alternar entre eles pelo botão no topo.
+- **Compartilhar por link:** o botão **Compartilhar** copia um link curto (`#/compartilhar/…`) com o inventário inteiro: skins, variantes, níveis, chaveiros, card, título e sprays. Quem abre vê tudo, só para leitura, e pode salvar uma cópia. O link é comprimido e validado ao abrir, porque é tratado como dado não confiável.
+- **Custo estimado em VP:** soma o preço padrão de loja de cada edição das skins equipadas (faca custa o dobro). Skins de passe, gratuitas e padrão não entram na conta.
 - **Importar/exportar JSON:** um inventário ou todos de uma vez. Ao importar, os itens recebem novos ids, então nada é sobrescrito.
 - **Cards por origem:** filtros de passe de batalha, gratuitos, contratos de agente, passes de evento, coleções, esports, limitados e outros. Dentro de cada filtro dá para escolher o passe, o agente ou o evento.
 - **Três idiomas:** PT-BR, EN-US e ES-ES, com bandeira no seletor. A interface usa i18next e os dados do jogo vêm traduzidos da API.

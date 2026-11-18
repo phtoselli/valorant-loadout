@@ -10,6 +10,8 @@ import { AgentsPage } from './pages/agents/AgentsPage';
 import { CollectionPage } from './pages/collection/CollectionPage';
 import { WeaponPage } from './pages/collection/WeaponPage';
 import { SettingsPage } from './pages/settings/SettingsPage';
+import { MapsPage } from './pages/maps/MapsPage';
+import { SharedPage } from './pages/shared/SharedPage';
 import { CatalogProvider } from './store/CatalogContext';
 import { LoadoutProvider } from './store/loadouts';
 import { TourProvider } from './tour/TourProvider';
@@ -74,7 +76,10 @@ export default function App() {
                   <Route path="/arma/:weaponId" element={<WeaponPage />} />
                   <Route path="/agentes" element={<AgentsPage />} />
                   <Route path="/agentes/:agentId" element={<AgentsPage />} />
+                  <Route path="/mapas" element={<MapsPage />} />
+                  <Route path="/mapas/:mapId" element={<MapsPage />} />
                   <Route path="/configuracoes" element={<SettingsPage />} />
+                  <Route path="/compartilhar/:data" element={<SharedPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </ErrorBoundary>

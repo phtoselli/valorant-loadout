@@ -16,6 +16,7 @@ import './styles/components.css';
 import './styles/collection.css';
 import './styles/weapon.css';
 import './styles/agents.css';
+import './styles/maps.css';
 import './styles/settings.css';
 import './styles/tour.css';
 

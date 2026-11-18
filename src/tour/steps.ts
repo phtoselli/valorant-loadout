@@ -9,8 +9,8 @@
  *  4. Bump TOUR_VERSION: returning players see the help popover once more, flagged as "new".
  */
 
-/** v1: launch. v2: Settings → crosshair arsenal and builder. */
-export const TOUR_VERSION = 2;
+/** v1: launch. v2: Settings → crosshair arsenal and builder. v3: Maps tab. v4: share link + VP cost. */
+export const TOUR_VERSION = 4;
 
 /** Weapon used by the weapon-screen steps (Vandal: many skins, variants and levels). */
 export const TOUR_WEAPON = '9c82e19d-4575-0200-1a81-3eacf00cf872';
@@ -40,6 +40,7 @@ export interface TourStep {
 
 const WEAPON_ROUTE = `/arma/${TOUR_WEAPON}`;
 const SETTINGS_ROUTE = '/configuracoes';
+const MAPS_ROUTE = '/mapas';
 
 export const TOUR_STEPS: TourStep[] = [
   { id: 'welcome', route: '/' },
@@ -55,6 +56,8 @@ export const TOUR_STEPS: TourStep[] = [
   { id: 'openCards', route: '/', target: 'id-card', placement: 'left', interact: true },
   { id: 'cardFilters', route: '/', target: 'card-filters', placement: 'bottom', openedBy: 'id-card' },
   { id: 'profile', route: '/', target: 'id-name', placement: 'left' },
+  // v4: share link + VP estimate
+  { id: 'share', route: '/', target: 'share-button', placement: 'bottom' },
   { id: 'openInventories', route: '/', target: 'inventories', placement: 'bottom', interact: true },
   { id: 'inventories', route: '/', target: 'drawer', placement: 'left', openedBy: 'inventories' },
   { id: 'language', route: '/', target: 'language', placement: 'bottom' },
@@ -62,8 +65,13 @@ export const TOUR_STEPS: TourStep[] = [
   { id: 'roles', route: '/agentes', target: 'role-filter', placement: 'right' },
   { id: 'agentGrid', route: '/agentes', target: 'agent-grid', placement: 'top', interact: true },
   { id: 'abilities', route: '/agentes', target: 'abilities', placement: 'right' },
+  // v3: maps
+  { id: 'openMaps', route: '/agentes', target: 'nav-maps', placement: 'bottom', interact: true },
+  { id: 'mapFilter', route: MAPS_ROUTE, target: 'map-filter', placement: 'top' },
+  { id: 'mapMinimap', route: MAPS_ROUTE, target: 'map-minimap', placement: 'right' },
+  { id: 'mapCallouts', route: MAPS_ROUTE, target: 'map-callouts', placement: 'left' },
   // v2: settings → crosshair arsenal / builder
-  { id: 'openSettings', route: '/agentes', target: 'nav-settings', placement: 'bottom', interact: true },
+  { id: 'openSettings', route: MAPS_ROUTE, target: 'nav-settings', placement: 'bottom', interact: true },
   { id: 'crosshairArsenal', route: SETTINGS_ROUTE, target: 'crosshair-arsenal', placement: 'top', openedBy: 'crosshair-tab-arsenal' },
   { id: 'crosshairBuilder', route: SETTINGS_ROUTE, target: 'crosshair-tab-builder', placement: 'bottom', interact: true },
   { id: 'crosshairEditor', route: SETTINGS_ROUTE, target: 'crosshair-editor', placement: 'right', openedBy: 'crosshair-tab-builder' },

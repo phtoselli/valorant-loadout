@@ -36,6 +36,9 @@ export function TopBar({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => vo
           <NavLink to="/agentes" className={({ isActive }) => (isActive ? 'active' : '')} {...tourAttr('nav-agents')}>
             {t('nav.agents')}
           </NavLink>
+          <NavLink to="/mapas" className={({ isActive }) => (isActive ? 'active' : '')} {...tourAttr('nav-maps')}>
+            {t('nav.maps')}
+          </NavLink>
           <NavLink to="/configuracoes" className={({ isActive }) => (isActive ? 'active' : '')} {...tourAttr('nav-settings')}>
             {t('nav.settings')}
           </NavLink>

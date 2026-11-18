@@ -20,6 +20,9 @@ export const IconStop = (p: P) => <S {...p}><path d="M7 7h10v10H7z" fill="curren
 export const IconCheck = (p: P) => <S {...p}><path d="M5 12l5 5 9-10" /></S>;
 export const IconLayers = (p: P) => <S {...p}><path d="M12 4l9 5-9 5-9-5z" /><path d="M3 14l9 5 9-5" /></S>;
 export const IconReset = (p: P) => <S {...p}><path d="M4 12a8 8 0 1 0 3-6.2" /><path d="M4 4v5h5" /></S>;
+export const IconShare = (p: P) => (
+  <S {...p}><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" /><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6" /></S>
+);
 
 /** Credits glyph used next to prices (drawn, not a game asset). */
 export const IconCredits = (p: P) => (

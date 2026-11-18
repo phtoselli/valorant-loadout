@@ -5,7 +5,7 @@ import { PickerGrid, SearchBox, useIncremental, useSearch } from '../../componen
 import { CARD_CATEGORIES, categoryOfCard, useCardSources, type CardCategory } from '../../lib/cardSources';
 import { borderForLevel } from '../../lib/catalog';
 import { useCatalog } from '../../store/CatalogContext';
-import { DEFAULT_CARD, SPRAY_SLOTS, useLoadouts } from '../../store/loadouts';
+import { DEFAULT_CARD, SPRAY_SLOTS, useLoadouts, type Loadout } from '../../store/loadouts';
 import { tourAttr } from '../../tour/steps';
 
 type Open = null | 'card' | 'title' | 'profile' | { spray: number };
@@ -73,6 +73,44 @@ export function IdentityPanel() {
       {open === 'title' && <TitleModal onClose={() => setOpen(null)} />}
       {open === 'profile' && <ProfileModal onClose={() => setOpen(null)} />}
       {open && typeof open === 'object' && <SprayModal index={open.spray} onClose={() => setOpen(null)} />}
+    </aside>
+  );
+}
+
+/** Read-only identity column, used for inventories opened from a share link. */
+export function IdentityView({ loadout }: { loadout: Loadout }) {
+  const { t } = useTranslation();
+  const { cardById, titleById, sprayById } = useCatalog();
+  const p = loadout.profile;
+  const card = cardById.get(p.cardId ?? DEFAULT_CARD) ?? cardById.get(DEFAULT_CARD);
+  const title = p.titleId ? titleById.get(p.titleId) : null;
+  return (
+    <aside className="identity is-view">
+      <div className="group-label">{t('identity.title')}</div>
+      <div className="id-card">
+        {card && <img src={card.largeArt} alt={card.displayName} />}
+        <span className="id-card-shade" />
+        <span className="id-card-level"><LevelBadge level={p.level} /></span>
+      </div>
+      <div className="id-line id-name">
+        <span className="label">{t('identity.nameLevel')}</span>
+        <span className="id-value">{p.name}<em>#{p.tag}</em></span>
+      </div>
+      <div className="id-line">
+        <span className="label">{t('identity.titleLabel')}</span>
+        <span className="id-value id-title">{title?.titleText ?? t('identity.noTitle')}</span>
+      </div>
+      <div className="group-label" style={{ marginTop: 18 }}>{t('identity.sprays')}</div>
+      <div className="spray-slots">
+        {Array.from({ length: SPRAY_SLOTS }, (_, i) => {
+          const s = loadout.sprays[i] ? sprayById.get(loadout.sprays[i]!) : null;
+          return (
+            <div key={i} className="spray-slot" title={t(SPRAY_SLOT_KEYS[i])}>
+              {s ? <img src={s.fullTransparentIcon ?? s.displayIcon} alt={s.displayName} loading="lazy" /> : <span className="spray-empty">–</span>}
+            </div>
+          );
+        })}
+      </div>
     </aside>
   );
 }

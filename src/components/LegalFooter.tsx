@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from './Modal';
 
+const CREATOR = 'Pedro Toselli';
+
 /**
  * One-line footer so the desktop layout still fits the viewport; the full fan-content notice
  * (required by Riot's fan-project policy) opens in a modal.
@@ -16,6 +18,7 @@ export function LegalFooter() {
         <a href="https://valorant-api.com" target="_blank" rel="noreferrer">valorant-api.com</a>
       </span>
       <button className="legal-more" onClick={() => setOpen(true)}>{t('legal.more')}</button>
+      <span className="legal-credit">{t('legal.credit', { name: CREATOR })}</span>
       {open && (
         <Modal title={t('legal.more')} eyebrow="Loadout Builder" onClose={() => setOpen(false)} width={620}>
           <p className="legal-full">{t('legal.full')}</p>

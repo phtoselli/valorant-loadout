@@ -899,3 +899,25 @@ select {
   height: 30px;
   cursor: pointer;
 }
+
+/* creator credit in the footer */
+.legal-credit {
+  flex: none;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+  font-family: var(--f-ui);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-2);
+}
+@media (max-width: 760px) {
+  .legal {
+    flex-wrap: wrap;
+  }
+  .legal-credit {
+    border-left: 0;
+    padding-left: 0;
+  }
+}

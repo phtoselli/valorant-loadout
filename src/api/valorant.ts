@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type {
-  Agent, Buddy, ContentTier, Contract, LevelBorder, PlayerCard, PlayerTitle, Spray, Weapon,
+  Agent, Buddy, ContentTier, Contract, GameMap, LevelBorder, PlayerCard, PlayerTitle, Spray, Weapon,
 } from './types';
 
 const BASE = 'https://valorant-api.com/v1';
@@ -71,6 +71,9 @@ export async function loadCatalog(lang: Lang): Promise<Catalog> {
 
 /** Contracts (battle passes, agent gear, event passes): only the card picker needs them, so they load on demand. */
 export const loadContracts = (lang: Lang) => get<Contract[]>('contracts', lang);
+
+/** Maps (with callouts and minimaps): only the Maps tab needs them, so they load on demand. */
+export const loadMaps = (lang: Lang) => get<GameMap[]>('maps', lang);
 
 /**
  * `data` keeps the last catalog that loaded, so switching language swaps the data in place
