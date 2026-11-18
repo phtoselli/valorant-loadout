@@ -27,11 +27,17 @@ npm run dev      # http://localhost:5180
 npm run build    # gera dist/ estático (base relativa, funciona em qualquer host/GitHub Pages)
 ```
 
-## Deploy na Cloudflare Pages (plano gratuito)
+## Deploy na Cloudflare Workers (plano gratuito)
 
-Em produção: **https://valorantloadout.pedrotoselli.com** (domínio personalizado do projeto Pages; `valorant-loadout.pages.dev` continua respondendo).
+Em produção: **https://valorant-loadout.pedrotoselli.com** (é o único endereço público).
 
-O projeto é publicado pelo Cloudflare Pages, conectado a este repositório no GitHub. **Cada push na `main` gera um build (`npm run build`) e publica a pasta `dist/` automaticamente.** Branches e pull requests ganham um link de prévia próprio. Arquivos estáticos não têm limite de acessos nem de banda no plano gratuito. A configuração fica em `wrangler.jsonc` (`pages_build_output_dir`), e a versão do Node em `.nvmrc`.
+O site é um Worker só de arquivos estáticos (`valorant-loadout`), conectado a este repositório pelo Workers Builds. **Cada push na `main` roda `npm run build` e `npx wrangler deploy` e publica a pasta `dist/` automaticamente.** Arquivos estáticos não têm limite de acessos nem de banda no plano gratuito.
+
+A configuração fica em `wrangler.jsonc`:
+- `routes` com `custom_domain` cria o domínio e o registro DNS.
+- `workers_dev: false` e `preview_urls: false` deixam o domínio como único endereço.
+
+A versão do Node fica em `.nvmrc`. As builds de prévia estão desligadas no painel.
 
 ```bash
 npm run cf:preview      # build + servidor local igual ao da Cloudflare em http://localhost:8787
@@ -53,7 +59,7 @@ Enquanto o tour roda, o resto da página fica bloqueado. Só o elemento destacad
 - **Importação de JSON:** os arquivos podem vir de outras pessoas, então são tratados como não confiáveis. O limite é de 2 MB e 100 inventários. Todo id precisa ser um UUID, os textos são cortados no tamanho máximo e caracteres de controle ou de inversão de direção são removidos. O React renderiza tudo como texto.
 - **CSP restritiva em `public/_headers`:** só scripts do próprio site e, se ativado, o beacon do Cloudflare Web Analytics. Mídia só da valorant-api e da Riot CDN. O site não pode ser embutido em iframes.
 - **Fontes empacotadas:** vêm do próprio build via `@fontsource`, sem chamar o Google Fonts, então o IP dos visitantes não vai para terceiros. As únicas chamadas externas são para a valorant-api.com e a Riot CDN, que fornecem os dados e as imagens do jogo.
-- **Dependabot:** `.github/dependabot.yml` abre PRs semanais de atualização de dependências, e cada PR ganha um link de prévia no Pages.
+- **Dependabot:** `.github/dependabot.yml` abre PRs semanais de atualização de dependências, que passam pelo build antes do merge.
 
 ## Traduções
 

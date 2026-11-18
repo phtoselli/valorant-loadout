@@ -1,6 +1,6 @@
 # Loadout Builder — project rules
 
-Static React + Vite app (no backend), deployed on Cloudflare Pages from `main`: every push to `main` goes live at https://valorantloadout.pedrotoselli.com (custom domain of the Pages project `valorant-loadout`; valorant-loadout.pages.dev also serves it).
+Static React + Vite app (no backend), deployed as the static-assets Worker `valorant-loadout` (Cloudflare Workers Builds) from `main`: every push to `main` goes live at https://valorant-loadout.pedrotoselli.com, the only public address (workers.dev and preview URLs are disabled in `wrangler.jsonc`).
 
 ## Every user-facing feature updates the guided tour
 

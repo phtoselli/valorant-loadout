@@ -1,5 +1,5 @@
 # Opens a pull request when a dependency has a new version (security fixes included).
-# Cloudflare Pages builds a preview URL for every PR, so updates can be checked before merging.
+# Updates land as PRs, so they can be checked (npm run build) before merging into main, which deploys.
 version: 2
 updates:
   - package-ecosystem: npm
